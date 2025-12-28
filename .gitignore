@@ -1,0 +1,59 @@
+########################################
+# Visual Studio / VS Code
+########################################
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.rsuser
+
+########################################
+# Build outputs (C#, .NET)
+########################################
+**/bin/
+**/obj/
+**/[Dd]ebug/
+**/[Rr]elease/
+
+########################################
+# Test results / coverage
+########################################
+**/TestResults/
+*.trx
+*.coverage
+*.coveragexml
+*.testlog
+*.vsp
+*.vspx
+
+########################################
+# NuGet / MSBuild generated artifacts
+########################################
+**/project.assets.json
+**/project.nuget.cache
+**/*.csproj.nuget.*
+**/*.props
+**/*.targets
+**/*.cache
+**/*.dgspec.json
+**/*.FileListAbsolute.txt
+**/*.AssemblyReference.cache
+**/*AssemblyInfo.cs
+**/*.GeneratedMSBuildEditorConfig.editorconfig
+**/*.Up2Date
+
+########################################
+# Logs / temp
+########################################
+*.log
+*.tmp
+*.bak
+
+########################################
+# OS files
+########################################
+.DS_Store
+Thumbs.db
+desktop.ini
