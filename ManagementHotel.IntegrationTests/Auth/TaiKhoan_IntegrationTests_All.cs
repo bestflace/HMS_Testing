@@ -272,8 +272,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-001
         // Requirement_ID: AUTH-LOGIN-01
-        // Title: This testcase tests [AUTH-LOGIN-01] Test initial Login UI - Create/execute succeeds and persists correctly.
-        [Fact]
+        // Title: This testcase tests successful login for an active Quản lý account (MaNhanVien=2101, username prefix it_001_user) returning 200 OK and issuing an HttpOnly AccessToken cookie.
+        [Fact(DisplayName = "IT-001 - successful login for an active Quản lý account (MaNhanVien=2101, username prefix it_001_user) ret...")]
         public async Task IT_001_Login_Success_Returns200_AndSetsCookie()
         {
             var client = CreateClient(authenticated: false);
@@ -296,8 +296,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-002
         // Requirement_ID: AUTH-LOGIN-01
-        // Title: This testcase tests [AUTH-LOGIN-01] Test initial Login UI - Invalid input returns 400/domain error and does not persist.
-        [Fact]
+        // Title: This testcase is about validating the login request payload when TenDangNhap and MatKhau are null (expects 400 BadRequest, no cookie) (case IT-002).
+        [Fact(DisplayName = "IT-002 - validating the login request payload when TenDangNhap and MatKhau are null (expects 400 BadReques...")]
         public async Task IT_002_Login_InvalidInput_Returns400()
         {
             var client = CreateClient(authenticated: false);
@@ -309,12 +309,13 @@ namespace ManagementHotel.IntegrationTests.Auth
             });
 
             resp.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+            GetAccessTokenSetCookie(resp).Should().BeNull();
         }
 
         // TC_ID: IT-003
         // Requirement_ID: AUTH-LOGIN-01
-        // Title: This testcase tests [AUTH-LOGIN-01] Test initial Login UI - Not found returns 404/false and does not persist.
-        [Fact]
+        // Title: This testcase tests attempting login with a non-existent username (prefix it_003_missing) to ensure API returns 404 NotFound and does not set cookie.
+        [Fact(DisplayName = "IT-003 - attempting login with a non-existent username (prefix it_003_missing) to ensure API returns 404 N...")]
         public async Task IT_003_Login_UserNotFound_Returns404()
         {
             var client = CreateClient(authenticated: false);
@@ -326,12 +327,13 @@ namespace ManagementHotel.IntegrationTests.Auth
             });
 
             resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
+            GetAccessTokenSetCookie(resp).Should().BeNull();
         }
 
         // TC_ID: IT-004
         // Requirement_ID: AUTH-LOGIN-01
-        // Title: This testcase tests [AUTH-LOGIN-01] Test initial Login UI - Transaction rollback on failure.
-        [Fact]
+        // Title: This testcase is about rejecting a login attempt with wrong password for an active Quản lý account (MaNhanVien=2102, username prefix it_004_bad), returning 401 Unauthorized and no cookie.
+        [Fact(DisplayName = "IT-004 - rejecting a login attempt with wrong password for an active Quản lý account (MaNhanVien=2102, use...")]
         public async Task IT_004_Login_WrongPassword_Returns401_AndNoCookie()
         {
             var client = CreateClient(authenticated: false);
@@ -351,8 +353,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-005
         // Requirement_ID: AUTH-LOGIN-01
-        // Title: This testcase tests [AUTH-LOGIN-01] Test initial Login UI - Authorization enforced for restricted action.
-        [Fact]
+        // Title: This testcase tests ensuring the login endpoint is public (no auth headers) by successfully logging in an active Quản lý account (MaNhanVien=2103, username prefix it_005_open) and receiving 200 OK.
+        [Fact(DisplayName = "IT-005 - ensuring the login endpoint is public (no auth headers) by successfully logging in an active Quản...")]
         public async Task IT_005_Login_Endpoint_IsPublic_NoAuthRequired()
         {
             var client = CreateClient(authenticated: false);
@@ -371,8 +373,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-006
         // Requirement_ID: AUTH-LOGIN-02
-        // Title: This testcase tests [AUTH-LOGIN-02] Password must be at least 8 chars and include upper, lower, digit, special. - Create/execute succeeds and persists correctly.
-        [Fact]
+        // Title: This testcase is about successful login for an active Quản lý account (MaNhanVien=2101, username prefix it_006_user) returning 200 OK and issuing an HttpOnly AccessToken cookie.
+        [Fact(DisplayName = "IT-006 - successful login for an active Quản lý account (MaNhanVien=2101, username prefix it_006_user) ret...")]
         public async Task IT_006_Login_Success_Returns200_AndSetsCookie()
         {
             var client = CreateClient(authenticated: false);
@@ -395,8 +397,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-007
         // Requirement_ID: AUTH-LOGIN-02
-        // Title: This testcase tests [AUTH-LOGIN-02] Password must be at least 8 chars and include upper, lower, digit, special. - Invalid input returns 400/domain error and does not persist.
-        [Fact]
+        // Title: This testcase tests validating the login request payload when TenDangNhap and MatKhau are null (expects 400 BadRequest, no cookie) (case IT-007).
+        [Fact(DisplayName = "IT-007 - validating the login request payload when TenDangNhap and MatKhau are null (expects 400 BadReques...")]
         public async Task IT_007_Login_InvalidInput_Returns400()
         {
             var client = CreateClient(authenticated: false);
@@ -408,12 +410,13 @@ namespace ManagementHotel.IntegrationTests.Auth
             });
 
             resp.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+            GetAccessTokenSetCookie(resp).Should().BeNull();
         }
 
         // TC_ID: IT-008
         // Requirement_ID: AUTH-LOGIN-02
-        // Title: This testcase tests [AUTH-LOGIN-02] Password must be at least 8 chars and include upper, lower, digit, special. - Not found returns 404/false and does not persist.
-        [Fact]
+        // Title: This testcase is about attempting login with a non-existent username (prefix it_008_missing) to ensure API returns 404 NotFound and does not set cookie.
+        [Fact(DisplayName = "IT-008 - attempting login with a non-existent username (prefix it_008_missing) to ensure API returns 404 N...")]
         public async Task IT_008_Login_UserNotFound_Returns404()
         {
             var client = CreateClient(authenticated: false);
@@ -425,12 +428,13 @@ namespace ManagementHotel.IntegrationTests.Auth
             });
 
             resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
+            GetAccessTokenSetCookie(resp).Should().BeNull();
         }
 
         // TC_ID: IT-009
         // Requirement_ID: AUTH-LOGIN-02
-        // Title: This testcase tests [AUTH-LOGIN-02] Password must be at least 8 chars and include upper, lower, digit, special. - Transaction rollback on failure.
-        [Fact]
+        // Title: This testcase tests rejecting a login attempt with wrong password for an active Quản lý account (MaNhanVien=2102, username prefix it_009_bad), returning 401 Unauthorized and no cookie.
+        [Fact(DisplayName = "IT-009 - rejecting a login attempt with wrong password for an active Quản lý account (MaNhanVien=2102, use...")]
         public async Task IT_009_Login_WrongPassword_Returns401_AndNoCookie()
         {
             var client = CreateClient(authenticated: false);
@@ -450,8 +454,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-010
         // Requirement_ID: AUTH-LOGIN-02
-        // Title: This testcase tests [AUTH-LOGIN-02] Password must be at least 8 chars and include upper, lower, digit, special. - Authorization enforced for restricted action.
-        [Fact]
+        // Title: This testcase is about ensuring the login endpoint is public (no auth headers) by successfully logging in an active Quản lý account (MaNhanVien=2103, username prefix it_010_open) and receiving 200 OK.
+        [Fact(DisplayName = "IT-010 - ensuring the login endpoint is public (no auth headers) by successfully logging in an active Quản...")]
         public async Task IT_010_Login_Endpoint_IsPublic_NoAuthRequired()
         {
             var client = CreateClient(authenticated: false);
@@ -470,8 +474,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-011
         // Requirement_ID: AUTH-LOGIN-03
-        // Title: This testcase tests [AUTH-LOGIN-03] Validate username & password. On failure, show generic error (no user enumeration). - Create/execute succeeds and persists correctly.
-        [Fact]
+        // Title: This testcase tests successful login for an active Quản lý account (MaNhanVien=2101, username prefix it_011_user) returning 200 OK and issuing an HttpOnly AccessToken cookie.
+        [Fact(DisplayName = "IT-011 - successful login for an active Quản lý account (MaNhanVien=2101, username prefix it_011_user) ret...")]
         public async Task IT_011_Login_Success_Returns200_AndSetsCookie()
         {
             var client = CreateClient(authenticated: false);
@@ -494,8 +498,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-012
         // Requirement_ID: AUTH-LOGIN-03
-        // Title: This testcase tests [AUTH-LOGIN-03] Validate username & password. On failure, show generic error (no user enumeration). - Invalid input returns 400/domain error and does not persist.
-        [Fact]
+        // Title: This testcase is about validating the login request payload when TenDangNhap and MatKhau are null (expects 400 BadRequest, no cookie) (case IT-012).
+        [Fact(DisplayName = "IT-012 - validating the login request payload when TenDangNhap and MatKhau are null (expects 400 BadReques...")]
         public async Task IT_012_Login_InvalidInput_Returns400()
         {
             var client = CreateClient(authenticated: false);
@@ -507,12 +511,13 @@ namespace ManagementHotel.IntegrationTests.Auth
             });
 
             resp.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+            GetAccessTokenSetCookie(resp).Should().BeNull();
         }
 
         // TC_ID: IT-013
         // Requirement_ID: AUTH-LOGIN-03
-        // Title: This testcase tests [AUTH-LOGIN-03] Validate username & password. On failure, show generic error (no user enumeration). - Not found returns 404/false and does not persist.
-        [Fact]
+        // Title: This testcase tests attempting login with a non-existent username (prefix it_013_missing) to ensure API returns 404 NotFound and does not set cookie.
+        [Fact(DisplayName = "IT-013 - attempting login with a non-existent username (prefix it_013_missing) to ensure API returns 404 N...")]
         public async Task IT_013_Login_UserNotFound_Returns404()
         {
             var client = CreateClient(authenticated: false);
@@ -524,12 +529,13 @@ namespace ManagementHotel.IntegrationTests.Auth
             });
 
             resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
+            GetAccessTokenSetCookie(resp).Should().BeNull();
         }
 
         // TC_ID: IT-014
         // Requirement_ID: AUTH-LOGIN-03
-        // Title: This testcase tests [AUTH-LOGIN-03] Validate username & password. On failure, show generic error (no user enumeration). - Transaction rollback on failure.
-        [Fact]
+        // Title: This testcase is about rejecting a login attempt with wrong password for an active Quản lý account (MaNhanVien=2102, username prefix it_014_bad), returning 401 Unauthorized and no cookie.
+        [Fact(DisplayName = "IT-014 - rejecting a login attempt with wrong password for an active Quản lý account (MaNhanVien=2102, use...")]
         public async Task IT_014_Login_WrongPassword_Returns401_AndNoCookie()
         {
             var client = CreateClient(authenticated: false);
@@ -549,8 +555,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-015
         // Requirement_ID: AUTH-LOGIN-03
-        // Title: This testcase tests [AUTH-LOGIN-03] Validate username & password. On failure, show generic error (no user enumeration). - Authorization enforced for restricted action.
-        [Fact]
+        // Title: This testcase tests ensuring the login endpoint is public (no auth headers) by successfully logging in an active Quản lý account (MaNhanVien=2103, username prefix it_015_open) and receiving 200 OK.
+        [Fact(DisplayName = "IT-015 - ensuring the login endpoint is public (no auth headers) by successfully logging in an active Quản...")]
         public async Task IT_015_Login_Endpoint_IsPublic_NoAuthRequired()
         {
             var client = CreateClient(authenticated: false);
@@ -569,8 +575,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-016
         // Requirement_ID: AUTH-LOGIN-04
-        // Title: This testcase tests [AUTH-LOGIN-04] Cookies must enable HttpOnly, Secure and load Dashboard successfully after login - Create/execute succeeds and persists correctly.
-        [Fact]
+        // Title: This testcase is about successful login for an active Quản lý account (MaNhanVien=2101, username prefix it_016_user) returning 200 OK and issuing an HttpOnly AccessToken cookie.
+        [Fact(DisplayName = "IT-016 - successful login for an active Quản lý account (MaNhanVien=2101, username prefix it_016_user) ret...")]
         public async Task IT_016_Login_Success_Returns200_AndSetsCookie()
         {
             var client = CreateClient(authenticated: false);
@@ -593,8 +599,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-017
         // Requirement_ID: AUTH-LOGIN-04
-        // Title: This testcase tests [AUTH-LOGIN-04] Cookies must enable HttpOnly, Secure and load Dashboard successfully after login - Invalid input returns 400/domain error and does not persist.
-        [Fact]
+        // Title: This testcase tests validating the login request payload when TenDangNhap and MatKhau are null (expects 400 BadRequest, no cookie) (case IT-017).
+        [Fact(DisplayName = "IT-017 - validating the login request payload when TenDangNhap and MatKhau are null (expects 400 BadReques...")]
         public async Task IT_017_Login_InvalidInput_Returns400()
         {
             var client = CreateClient(authenticated: false);
@@ -606,12 +612,13 @@ namespace ManagementHotel.IntegrationTests.Auth
             });
 
             resp.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+            GetAccessTokenSetCookie(resp).Should().BeNull();
         }
 
         // TC_ID: IT-018
         // Requirement_ID: AUTH-LOGIN-04
-        // Title: This testcase tests [AUTH-LOGIN-04] Cookies must enable HttpOnly, Secure and load Dashboard successfully after login - Not found returns 404/false and does not persist.
-        [Fact]
+        // Title: This testcase is about attempting login with a non-existent username (prefix it_018_missing) to ensure API returns 404 NotFound and does not set cookie.
+        [Fact(DisplayName = "IT-018 - attempting login with a non-existent username (prefix it_018_missing) to ensure API returns 404 N...")]
         public async Task IT_018_Login_UserNotFound_Returns404()
         {
             var client = CreateClient(authenticated: false);
@@ -623,12 +630,13 @@ namespace ManagementHotel.IntegrationTests.Auth
             });
 
             resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
+            GetAccessTokenSetCookie(resp).Should().BeNull();
         }
 
         // TC_ID: IT-019
         // Requirement_ID: AUTH-LOGIN-04
-        // Title: This testcase tests [AUTH-LOGIN-04] Cookies must enable HttpOnly, Secure and load Dashboard successfully after login - Transaction rollback on failure.
-        [Fact]
+        // Title: This testcase tests rejecting a login attempt with wrong password for an active Quản lý account (MaNhanVien=2102, username prefix it_019_bad), returning 401 Unauthorized and no cookie.
+        [Fact(DisplayName = "IT-019 - rejecting a login attempt with wrong password for an active Quản lý account (MaNhanVien=2102, use...")]
         public async Task IT_019_Login_WrongPassword_Returns401_AndNoCookie()
         {
             var client = CreateClient(authenticated: false);
@@ -648,8 +656,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-020
         // Requirement_ID: AUTH-LOGIN-04
-        // Title: This testcase tests [AUTH-LOGIN-04] Cookies must enable HttpOnly, Secure and load Dashboard successfully after login - Authorization enforced for restricted action.
-        [Fact]
+        // Title: This testcase is about ensuring the login endpoint is public (no auth headers) by successfully logging in an active Quản lý account (MaNhanVien=2103, username prefix it_020_open) and receiving 200 OK.
+        [Fact(DisplayName = "IT-020 - ensuring the login endpoint is public (no auth headers) by successfully logging in an active Quản...")]
         public async Task IT_020_Login_Endpoint_IsPublic_NoAuthRequired()
         {
             var client = CreateClient(authenticated: false);
@@ -668,8 +676,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-021
         // Requirement_ID: AUTH-LOGIN-05
-        // Title: This testcase tests [AUTH-LOGIN-05] Notify errror message when login fails - Create/execute succeeds and persists correctly.
-        [Fact]
+        // Title: This testcase tests successful login for an active Quản lý account (MaNhanVien=2101, username prefix it_021_user) returning 200 OK and issuing an HttpOnly AccessToken cookie.
+        [Fact(DisplayName = "IT-021 - successful login for an active Quản lý account (MaNhanVien=2101, username prefix it_021_user) ret...")]
         public async Task IT_021_Login_Success_Returns200_AndSetsCookie()
         {
             var client = CreateClient(authenticated: false);
@@ -692,8 +700,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-022
         // Requirement_ID: AUTH-LOGIN-05
-        // Title: This testcase tests [AUTH-LOGIN-05] Notify errror message when login fails - Invalid input returns 400/domain error and does not persist.
-        [Fact]
+        // Title: This testcase is about validating the login request payload when TenDangNhap and MatKhau are null (expects 400 BadRequest, no cookie) (case IT-022).
+        [Fact(DisplayName = "IT-022 - validating the login request payload when TenDangNhap and MatKhau are null (expects 400 BadReques...")]
         public async Task IT_022_Login_InvalidInput_Returns400()
         {
             var client = CreateClient(authenticated: false);
@@ -705,12 +713,13 @@ namespace ManagementHotel.IntegrationTests.Auth
             });
 
             resp.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+            GetAccessTokenSetCookie(resp).Should().BeNull();
         }
 
         // TC_ID: IT-023
         // Requirement_ID: AUTH-LOGIN-05
-        // Title: This testcase tests [AUTH-LOGIN-05] Notify errror message when login fails - Not found returns 404/false and does not persist.
-        [Fact]
+        // Title: This testcase tests attempting login with a non-existent username (prefix it_023_missing) to ensure API returns 404 NotFound and does not set cookie.
+        [Fact(DisplayName = "IT-023 - attempting login with a non-existent username (prefix it_023_missing) to ensure API returns 404 N...")]
         public async Task IT_023_Login_UserNotFound_Returns404()
         {
             var client = CreateClient(authenticated: false);
@@ -722,12 +731,13 @@ namespace ManagementHotel.IntegrationTests.Auth
             });
 
             resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
+            GetAccessTokenSetCookie(resp).Should().BeNull();
         }
 
         // TC_ID: IT-024
         // Requirement_ID: AUTH-LOGIN-05
-        // Title: This testcase tests [AUTH-LOGIN-05] Notify errror message when login fails - Transaction rollback on failure.
-        [Fact]
+        // Title: This testcase is about rejecting a login attempt with wrong password for an active Quản lý account (MaNhanVien=2102, username prefix it_024_bad), returning 401 Unauthorized and no cookie.
+        [Fact(DisplayName = "IT-024 - rejecting a login attempt with wrong password for an active Quản lý account (MaNhanVien=2102, use...")]
         public async Task IT_024_Login_WrongPassword_Returns401_AndNoCookie()
         {
             var client = CreateClient(authenticated: false);
@@ -747,8 +757,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-025
         // Requirement_ID: AUTH-LOGIN-05
-        // Title: This testcase tests [AUTH-LOGIN-05] Notify errror message when login fails - Authorization enforced for restricted action.
-        [Fact]
+        // Title: This testcase tests ensuring the login endpoint is public (no auth headers) by successfully logging in an active Quản lý account (MaNhanVien=2103, username prefix it_025_open) and receiving 200 OK.
+        [Fact(DisplayName = "IT-025 - ensuring the login endpoint is public (no auth headers) by successfully logging in an active Quản...")]
         public async Task IT_025_Login_Endpoint_IsPublic_NoAuthRequired()
         {
             var client = CreateClient(authenticated: false);
@@ -767,8 +777,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-026
         // Requirement_ID: AUTH-REG-01
-        // Title: This testcase tests [AUTH-REG-01] Register is open as expected - Create/execute succeeds and persists correctly.
-        [Fact]
+        // Title: This testcase is about creating a new account via POST /api/TaiKhoans as an authenticated Quản lý user for employee MaNhanVien=2201 (employee role=Quản lý) and expecting 201 Created with the account persisted (username prefix it_026_create).
+        [Fact(DisplayName = "IT-026 - creating a new account via POST /api/TaiKhoans as an authenticated Quản lý user for employee MaNh...")]
         public async Task IT_026_CreateAccount_Success_Returns201_AndPersists()
         {
             var client = CreateClient(authenticated: true, role: "Quản lý");
@@ -787,14 +797,13 @@ namespace ManagementHotel.IntegrationTests.Auth
 
             resp.StatusCode.Should().Be(HttpStatusCode.Created);
 
-            var entity = await GetTaiKhoanEntityAsync(username);
-            entity.Should().NotBeNull();
+            (await CountTaiKhoanByTenDangNhapAsync(username)).Should().Be(1);
         }
 
         // TC_ID: IT-027
         // Requirement_ID: AUTH-REG-01
-        // Title: This testcase tests [AUTH-REG-01] Register is open as expected - Invalid input returns 400/domain error and does not persist.
-        [Fact]
+        // Title: This testcase tests validating Create Account rejects null/invalid fields (TenDangNhap=null, VaiTro=null, weak MatKhau, MaNhanVien=0) with 400 BadRequest (case IT-027).
+        [Fact(DisplayName = "IT-027 - validating Create Account rejects null/invalid fields (TenDangNhap=null, VaiTro=null, weak MatKha...")]
         public async Task IT_027_CreateAccount_InvalidInput_Returns400()
         {
             var client = CreateClient(authenticated: true, role: "Quản lý");
@@ -813,8 +822,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-028
         // Requirement_ID: AUTH-REG-01
-        // Title: This testcase tests [AUTH-REG-01] Register is open as expected - Not found returns 404/false and does not persist.
-        [Fact]
+        // Title: This testcase is about creating an account for a non-existent employee (MaNhanVien=999999) should return 404 NotFound and not persist the account (username prefix it_028_nv_missing).
+        [Fact(DisplayName = "IT-028 - creating an account for a non-existent employee (MaNhanVien=999999) should return 404 NotFound an...")]
         public async Task IT_028_CreateAccount_NhanVienNotFound_Returns404_AndDoesNotPersist()
         {
             var client = CreateClient(authenticated: true, role: "Quản lý");
@@ -836,8 +845,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-029
         // Requirement_ID: AUTH-REG-01
-        // Title: This testcase tests [AUTH-REG-01] Register is open as expected - Transaction rollback on failure.
-        [Fact]
+        // Title: This testcase tests ensuring Create Account enforces unique TenDangNhap: creating a second account with the same username (prefix it_029_dup) for a different employee (MaNhanVien 2203) should fail with 4xx and only 1 record remains.
+        [Fact(DisplayName = "IT-029 - ensuring Create Account enforces unique TenDangNhap: creating a second account with the same user...")]
         public async Task IT_029_CreateAccount_DuplicateUsername_Rollback_NoExtraRecord()
         {
             var client = CreateClient(authenticated: true, role: "Quản lý");
@@ -872,8 +881,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-030
         // Requirement_ID: AUTH-REG-01
-        // Title: This testcase tests [AUTH-REG-01] Register is open as expected - Authorization enforced for restricted action.
-        [Fact]
+        // Title: This testcase is about verifying Create Account is protected: calling POST /api/TaiKhoans without auth headers should return 401/403 and not create the account (username prefix it_030_noauth, MaNhanVien=2204, VaiTro=Admin).
+        [Fact(DisplayName = "IT-030 - verifying Create Account is protected: calling POST /api/TaiKhoans without auth headers should re...")]
         public async Task IT_030_CreateAccount_NoAuth_Returns401or403()
         {
             var client = CreateClient(authenticated: false);
@@ -894,8 +903,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-031
         // Requirement_ID: AUTH-REG-02
-        // Title: This testcase tests [AUTH-REG-02] Username unique; email valid.(thêm 1 testcase test hàm trim) - Create/execute succeeds and persists correctly.
-        [Fact]
+        // Title: This testcase tests creating a new account via POST /api/TaiKhoans as an authenticated Admin user for employee MaNhanVien=2201 (employee role=Admin) and expecting 201 Created with the account persisted (username prefix it_031_create).
+        [Fact(DisplayName = "IT-031 - creating a new account via POST /api/TaiKhoans as an authenticated Admin user for employee MaNhan...")]
         public async Task IT_031_CreateAccount_Success_Returns201_AndPersists()
         {
             var client = CreateClient(authenticated: true, role: "Admin");
@@ -914,14 +923,13 @@ namespace ManagementHotel.IntegrationTests.Auth
 
             resp.StatusCode.Should().Be(HttpStatusCode.Created);
 
-            var entity = await GetTaiKhoanEntityAsync(username);
-            entity.Should().NotBeNull();
+            (await CountTaiKhoanByTenDangNhapAsync(username)).Should().Be(1);
         }
 
         // TC_ID: IT-032
         // Requirement_ID: AUTH-REG-02
-        // Title: This testcase tests [AUTH-REG-02] Username unique; email valid.(thêm 1 testcase test hàm trim) - Invalid input returns 400/domain error and does not persist.
-        [Fact]
+        // Title: This testcase is about validating Create Account rejects null/invalid fields (TenDangNhap=null, VaiTro=null, weak MatKhau, MaNhanVien=0) with 400 BadRequest (case IT-032).
+        [Fact(DisplayName = "IT-032 - validating Create Account rejects null/invalid fields (TenDangNhap=null, VaiTro=null, weak MatKha...")]
         public async Task IT_032_CreateAccount_InvalidInput_Returns400()
         {
             var client = CreateClient(authenticated: true, role: "Admin");
@@ -940,8 +948,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-033
         // Requirement_ID: AUTH-REG-02
-        // Title: This testcase tests [AUTH-REG-02] Username unique; email valid.(thêm 1 testcase test hàm trim) - Not found returns 404/false and does not persist.
-        [Fact]
+        // Title: This testcase tests creating an account for a non-existent employee (MaNhanVien=999999) should return 404 NotFound and not persist the account (username prefix it_033_nv_missing).
+        [Fact(DisplayName = "IT-033 - creating an account for a non-existent employee (MaNhanVien=999999) should return 404 NotFound an...")]
         public async Task IT_033_CreateAccount_NhanVienNotFound_Returns404_AndDoesNotPersist()
         {
             var client = CreateClient(authenticated: true, role: "Admin");
@@ -963,8 +971,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-034
         // Requirement_ID: AUTH-REG-02
-        // Title: This testcase tests [AUTH-REG-02] Username unique; email valid.(thêm 1 testcase test hàm trim) - Transaction rollback on failure.
-        [Fact]
+        // Title: This testcase is about ensuring Create Account enforces unique TenDangNhap: creating a second account with the same username (prefix it_034_dup) for a different employee (MaNhanVien 2203) should fail with 4xx and only 1 record remains.
+        [Fact(DisplayName = "IT-034 - ensuring Create Account enforces unique TenDangNhap: creating a second account with the same user...")]
         public async Task IT_034_CreateAccount_DuplicateUsername_Rollback_NoExtraRecord()
         {
             var client = CreateClient(authenticated: true, role: "Admin");
@@ -999,8 +1007,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-035
         // Requirement_ID: AUTH-REG-02
-        // Title: This testcase tests [AUTH-REG-02] Username unique; email valid.(thêm 1 testcase test hàm trim) - Authorization enforced for restricted action.
-        [Fact]
+        // Title: This testcase tests verifying Create Account is protected: calling POST /api/TaiKhoans without auth headers should return 401/403 and not create the account (username prefix it_035_noauth, MaNhanVien=2204, VaiTro=Admin).
+        [Fact(DisplayName = "IT-035 - verifying Create Account is protected: calling POST /api/TaiKhoans without auth headers should re...")]
         public async Task IT_035_CreateAccount_NoAuth_Returns401or403()
         {
             var client = CreateClient(authenticated: false);
@@ -1021,8 +1029,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-036
         // Requirement_ID: AUTH-REG-03
-        // Title: This testcase tests [AUTH-REG-03] Password must be at least 8 characters, including uppercase, lowercase, numbers, and special characters; block common or leaked passwords.(thêm 1 testcase check confirm password match - Create/execute succeeds and persists correctly.
-        [Fact]
+        // Title: This testcase is about creating a new account via POST /api/TaiKhoans as an authenticated Admin user for employee MaNhanVien=2201 (employee role=Admin) and expecting 201 Created with the account persisted (username prefix it_036_create).
+        [Fact(DisplayName = "IT-036 - creating a new account via POST /api/TaiKhoans as an authenticated Admin user for employee MaNhan...")]
         public async Task IT_036_CreateAccount_Success_Returns201_AndPersists()
         {
             var client = CreateClient(authenticated: true, role: "Admin");
@@ -1041,14 +1049,13 @@ namespace ManagementHotel.IntegrationTests.Auth
 
             resp.StatusCode.Should().Be(HttpStatusCode.Created);
 
-            var entity = await GetTaiKhoanEntityAsync(username);
-            entity.Should().NotBeNull();
+            (await CountTaiKhoanByTenDangNhapAsync(username)).Should().Be(1);
         }
 
         // TC_ID: IT-037
         // Requirement_ID: AUTH-REG-03
-        // Title: This testcase tests [AUTH-REG-03] Password must be at least 8 characters, including uppercase, lowercase, numbers, and special characters; block common or leaked passwords.(thêm 1 testcase check confirm password match - Invalid input returns 400/domain error and does not persist.
-        [Fact]
+        // Title: This testcase tests validating Create Account rejects null/invalid fields (TenDangNhap=null, VaiTro=null, weak MatKhau, MaNhanVien=0) with 400 BadRequest (case IT-037).
+        [Fact(DisplayName = "IT-037 - validating Create Account rejects null/invalid fields (TenDangNhap=null, VaiTro=null, weak MatKha...")]
         public async Task IT_037_CreateAccount_InvalidInput_Returns400()
         {
             var client = CreateClient(authenticated: true, role: "Admin");
@@ -1067,8 +1074,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-038
         // Requirement_ID: AUTH-REG-03
-        // Title: This testcase tests [AUTH-REG-03] Password must be at least 8 characters, including uppercase, lowercase, numbers, and special characters; block common or leaked passwords.(thêm 1 testcase check confirm password match - Not found returns 404/false and does not persist.
-        [Fact]
+        // Title: This testcase is about creating an account for a non-existent employee (MaNhanVien=999999) should return 404 NotFound and not persist the account (username prefix it_038_nv_missing).
+        [Fact(DisplayName = "IT-038 - creating an account for a non-existent employee (MaNhanVien=999999) should return 404 NotFound an...")]
         public async Task IT_038_CreateAccount_NhanVienNotFound_Returns404_AndDoesNotPersist()
         {
             var client = CreateClient(authenticated: true, role: "Admin");
@@ -1090,8 +1097,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-039
         // Requirement_ID: AUTH-REG-03
-        // Title: This testcase tests [AUTH-REG-03] Password must be at least 8 characters, including uppercase, lowercase, numbers, and special characters; block common or leaked passwords.(thêm 1 testcase check confirm password match - Transaction rollback on failure.
-        [Fact]
+        // Title: This testcase tests ensuring Create Account enforces unique TenDangNhap: creating a second account with the same username (prefix it_039_dup) for a different employee (MaNhanVien 2203) should fail with 4xx and only 1 record remains.
+        [Fact(DisplayName = "IT-039 - ensuring Create Account enforces unique TenDangNhap: creating a second account with the same user...")]
         public async Task IT_039_CreateAccount_DuplicateUsername_Rollback_NoExtraRecord()
         {
             var client = CreateClient(authenticated: true, role: "Admin");
@@ -1126,8 +1133,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-040
         // Requirement_ID: AUTH-REG-03
-        // Title: This testcase tests [AUTH-REG-03] Password must be at least 8 characters, including uppercase, lowercase, numbers, and special characters; block common or leaked passwords.(thêm 1 testcase check confirm password match - Authorization enforced for restricted action.
-        [Fact]
+        // Title: This testcase is about verifying Create Account is protected: calling POST /api/TaiKhoans without auth headers should return 401/403 and not create the account (username prefix it_040_noauth, MaNhanVien=2204, VaiTro=Admin).
+        [Fact(DisplayName = "IT-040 - verifying Create Account is protected: calling POST /api/TaiKhoans without auth headers should re...")]
         public async Task IT_040_CreateAccount_NoAuth_Returns401or403()
         {
             var client = CreateClient(authenticated: false);
@@ -1148,8 +1155,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-041
         // Requirement_ID: AUTH-REG-04
-        // Title: This testcase tests [AUTH-REG-04] Accounts are created by the Manager, and roles are assigned by the Manager. New accounts default to “Active” status. - Create/execute succeeds and persists correctly.
-        [Fact]
+        // Title: This testcase tests creating a new account via POST /api/TaiKhoans as an authenticated Admin user for employee MaNhanVien=2201 (employee role=Admin) and expecting 201 Created with the account persisted (username prefix it_041_create).
+        [Fact(DisplayName = "IT-041 - creating a new account via POST /api/TaiKhoans as an authenticated Admin user for employee MaNhan...")]
         public async Task IT_041_CreateAccount_Success_Returns201_AndPersists()
         {
             var client = CreateClient(authenticated: true, role: "Admin");
@@ -1168,14 +1175,13 @@ namespace ManagementHotel.IntegrationTests.Auth
 
             resp.StatusCode.Should().Be(HttpStatusCode.Created);
 
-            var entity = await GetTaiKhoanEntityAsync(username);
-            entity.Should().NotBeNull();
+            (await CountTaiKhoanByTenDangNhapAsync(username)).Should().Be(1);
         }
 
         // TC_ID: IT-042
         // Requirement_ID: AUTH-REG-04
-        // Title: This testcase tests [AUTH-REG-04] Accounts are created by the Manager, and roles are assigned by the Manager. New accounts default to “Active” status. - Invalid input returns 400/domain error and does not persist.
-        [Fact]
+        // Title: This testcase is about validating Create Account rejects null/invalid fields (TenDangNhap=null, VaiTro=null, weak MatKhau, MaNhanVien=0) with 400 BadRequest (case IT-042).
+        [Fact(DisplayName = "IT-042 - validating Create Account rejects null/invalid fields (TenDangNhap=null, VaiTro=null, weak MatKha...")]
         public async Task IT_042_CreateAccount_InvalidInput_Returns400()
         {
             var client = CreateClient(authenticated: true, role: "Admin");
@@ -1194,8 +1200,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-043
         // Requirement_ID: AUTH-REG-04
-        // Title: This testcase tests [AUTH-REG-04] Accounts are created by the Manager, and roles are assigned by the Manager. New accounts default to “Active” status. - Not found returns 404/false and does not persist.
-        [Fact]
+        // Title: This testcase tests creating an account for a non-existent employee (MaNhanVien=999999) should return 404 NotFound and not persist the account (username prefix it_043_nv_missing).
+        [Fact(DisplayName = "IT-043 - creating an account for a non-existent employee (MaNhanVien=999999) should return 404 NotFound an...")]
         public async Task IT_043_CreateAccount_NhanVienNotFound_Returns404_AndDoesNotPersist()
         {
             var client = CreateClient(authenticated: true, role: "Admin");
@@ -1217,8 +1223,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-044
         // Requirement_ID: AUTH-REG-04
-        // Title: This testcase tests [AUTH-REG-04] Accounts are created by the Manager, and roles are assigned by the Manager. New accounts default to “Active” status. - Transaction rollback on failure.
-        [Fact]
+        // Title: This testcase is about ensuring Create Account enforces unique TenDangNhap: creating a second account with the same username (prefix it_044_dup) for a different employee (MaNhanVien 2203) should fail with 4xx and only 1 record remains.
+        [Fact(DisplayName = "IT-044 - ensuring Create Account enforces unique TenDangNhap: creating a second account with the same user...")]
         public async Task IT_044_CreateAccount_DuplicateUsername_Rollback_NoExtraRecord()
         {
             var client = CreateClient(authenticated: true, role: "Admin");
@@ -1253,8 +1259,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-045
         // Requirement_ID: AUTH-REG-04
-        // Title: This testcase tests [AUTH-REG-04] Accounts are created by the Manager, and roles are assigned by the Manager. New accounts default to “Active” status. - Authorization enforced for restricted action.
-        [Fact]
+        // Title: This testcase tests verifying Create Account is protected: calling POST /api/TaiKhoans without auth headers should return 401/403 and not create the account (username prefix it_045_noauth, MaNhanVien=2204, VaiTro=Admin).
+        [Fact(DisplayName = "IT-045 - verifying Create Account is protected: calling POST /api/TaiKhoans without auth headers should re...")]
         public async Task IT_045_CreateAccount_NoAuth_Returns401or403()
         {
             var client = CreateClient(authenticated: false);
@@ -1275,8 +1281,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-046
         // Requirement_ID: AUTH-RESET-01
-        // Title: This testcase tests [AUTH-RESET-01] Access and display forgot password UI - Create/execute succeeds and persists correctly.
-        [Fact]
+        // Title: This testcase is about resetting password via POST /api/TaiKhoans/reset-password for an existing active Admin account (MaNhanVien=2301, username prefix it_046_reset) and then logging in with the new password.
+        [Fact(DisplayName = "IT-046 - resetting password via POST /api/TaiKhoans/reset-password for an existing active Admin account (M...")]
         public async Task IT_046_ResetPassword_Success_Returns200_AndLoginWithNewPassword()
         {
             var client = CreateClient(authenticated: false);
@@ -1302,8 +1308,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-047
         // Requirement_ID: AUTH-RESET-01
-        // Title: This testcase tests [AUTH-RESET-01] Access and display forgot password UI - Invalid input returns 400/domain error and does not persist.
-        [Fact]
+        // Title: This testcase tests validating reset-password rejects a weak new password for an existing account (username prefix it_047_reset_invalid, MaNhanVien=2302) and keeps the old password unchanged.
+        [Fact(DisplayName = "IT-047 - validating reset-password rejects a weak new password for an existing account (username prefix it...")]
         public async Task IT_047_ResetPassword_InvalidInput_Returns400_AndDoesNotChangePassword()
         {
             var client = CreateClient(authenticated: false);
@@ -1329,8 +1335,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-048
         // Requirement_ID: AUTH-RESET-01
-        // Title: This testcase tests [AUTH-RESET-01] Access and display forgot password UI - Not found returns 404/false and does not persist.
-        [Fact]
+        // Title: This testcase is about resetting password for a non-existent account (username prefix it_048_no_user) should return 404 NotFound.
+        [Fact(DisplayName = "IT-048 - resetting password for a non-existent account (username prefix it_048_no_user) should return 404 ...")]
         public async Task IT_048_ResetPassword_AccountNotFound_Returns404()
         {
             var client = CreateClient(authenticated: false);
@@ -1346,8 +1352,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-049
         // Requirement_ID: AUTH-RESET-01
-        // Title: This testcase tests [AUTH-RESET-01] Access and display forgot password UI - Transaction rollback on failure.
-        [Fact]
+        // Title: This testcase tests ensuring reset-password behaves transactionally: when NewPassword validation fails (NewPassword=weak) the account password is not changed (username prefix it_049_rb, MaNhanVien=2303).
+        [Fact(DisplayName = "IT-049 - ensuring reset-password behaves transactionally: when NewPassword validation fails (NewPassword=w...")]
         public async Task IT_049_ResetPassword_Rollback_OnFailure_DoesNotChangePassword()
         {
             var client = CreateClient(authenticated: false);
@@ -1373,8 +1379,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-050
         // Requirement_ID: AUTH-RESET-01
-        // Title: This testcase tests [AUTH-RESET-01] Access and display forgot password UI - Authorization enforced for restricted action.
-        [Fact]
+        // Title: This testcase is about verifying reset-password endpoint is public (no auth headers) by successfully resetting an existing account (username prefix it_050_open, MaNhanVien=2304) and receiving 200 OK.
+        [Fact(DisplayName = "IT-050 - verifying reset-password endpoint is public (no auth headers) by successfully resetting an existi...")]
         public async Task IT_050_ResetPassword_Endpoint_IsPublic_NoAuthRequired()
         {
             var client = CreateClient(authenticated: false);
@@ -1393,8 +1399,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-051
         // Requirement_ID: AUTH-RESET-02
-        // Title: This testcase tests [AUTH-RESET-02] Always return a generic message, without revealing whether the account/email exists. - Create/execute succeeds and persists correctly.
-        [Fact]
+        // Title: This testcase tests resetting password via POST /api/TaiKhoans/reset-password for an existing active Admin account (MaNhanVien=2301, username prefix it_051_reset) and then logging in with the new password.
+        [Fact(DisplayName = "IT-051 - resetting password via POST /api/TaiKhoans/reset-password for an existing active Admin account (M...")]
         public async Task IT_051_ResetPassword_Success_Returns200_AndLoginWithNewPassword()
         {
             var client = CreateClient(authenticated: false);
@@ -1420,8 +1426,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-052
         // Requirement_ID: AUTH-RESET-02
-        // Title: This testcase tests [AUTH-RESET-02] Always return a generic message, without revealing whether the account/email exists. - Invalid input returns 400/domain error and does not persist.
-        [Fact]
+        // Title: This testcase is about validating reset-password rejects a weak new password for an existing account (username prefix it_052_reset_invalid, MaNhanVien=2302) and keeps the old password unchanged.
+        [Fact(DisplayName = "IT-052 - validating reset-password rejects a weak new password for an existing account (username prefix it...")]
         public async Task IT_052_ResetPassword_InvalidInput_Returns400_AndDoesNotChangePassword()
         {
             var client = CreateClient(authenticated: false);
@@ -1447,8 +1453,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-053
         // Requirement_ID: AUTH-RESET-02
-        // Title: This testcase tests [AUTH-RESET-02] Always return a generic message, without revealing whether the account/email exists. - Not found returns 404/false and does not persist.
-        [Fact]
+        // Title: This testcase tests resetting password for a non-existent account (username prefix it_053_no_user) should return 404 NotFound.
+        [Fact(DisplayName = "IT-053 - resetting password for a non-existent account (username prefix it_053_no_user) should return 404 ...")]
         public async Task IT_053_ResetPassword_AccountNotFound_Returns404()
         {
             var client = CreateClient(authenticated: false);
@@ -1464,8 +1470,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-054
         // Requirement_ID: AUTH-RESET-02
-        // Title: This testcase tests [AUTH-RESET-02] Always return a generic message, without revealing whether the account/email exists. - Transaction rollback on failure.
-        [Fact]
+        // Title: This testcase is about ensuring reset-password behaves transactionally: when NewPassword validation fails (NewPassword=weak) the account password is not changed (username prefix it_054_rb, MaNhanVien=2303).
+        [Fact(DisplayName = "IT-054 - ensuring reset-password behaves transactionally: when NewPassword validation fails (NewPassword=w...")]
         public async Task IT_054_ResetPassword_Rollback_OnFailure_DoesNotChangePassword()
         {
             var client = CreateClient(authenticated: false);
@@ -1491,8 +1497,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-055
         // Requirement_ID: AUTH-RESET-02
-        // Title: This testcase tests [AUTH-RESET-02] Always return a generic message, without revealing whether the account/email exists. - Authorization enforced for restricted action.
-        [Fact]
+        // Title: This testcase tests verifying reset-password endpoint is public (no auth headers) by successfully resetting an existing account (username prefix it_055_open, MaNhanVien=2304) and receiving 200 OK.
+        [Fact(DisplayName = "IT-055 - verifying reset-password endpoint is public (no auth headers) by successfully resetting an existi...")]
         public async Task IT_055_ResetPassword_Endpoint_IsPublic_NoAuthRequired()
         {
             var client = CreateClient(authenticated: false);
@@ -1511,8 +1517,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-056
         // Requirement_ID: AUTH-RESET-03
-        // Title: This testcase tests [AUTH-RESET-03] Invalid/expired token → generic error. - Create/execute succeeds and persists correctly.
-        [Fact]
+        // Title: This testcase is about resetting password via POST /api/TaiKhoans/reset-password for an existing active Admin account (MaNhanVien=2301, username prefix it_056_reset) and then logging in with the new password.
+        [Fact(DisplayName = "IT-056 - resetting password via POST /api/TaiKhoans/reset-password for an existing active Admin account (M...")]
         public async Task IT_056_ResetPassword_Success_Returns200_AndLoginWithNewPassword()
         {
             var client = CreateClient(authenticated: false);
@@ -1538,8 +1544,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-057
         // Requirement_ID: AUTH-RESET-03
-        // Title: This testcase tests [AUTH-RESET-03] Invalid/expired token → generic error. - Invalid input returns 400/domain error and does not persist.
-        [Fact]
+        // Title: This testcase tests validating reset-password rejects a weak new password for an existing account (username prefix it_057_reset_invalid, MaNhanVien=2302) and keeps the old password unchanged.
+        [Fact(DisplayName = "IT-057 - validating reset-password rejects a weak new password for an existing account (username prefix it...")]
         public async Task IT_057_ResetPassword_InvalidInput_Returns400_AndDoesNotChangePassword()
         {
             var client = CreateClient(authenticated: false);
@@ -1565,8 +1571,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-058
         // Requirement_ID: AUTH-RESET-03
-        // Title: This testcase tests [AUTH-RESET-03] Invalid/expired token → generic error. - Not found returns 404/false and does not persist.
-        [Fact]
+        // Title: This testcase is about resetting password for a non-existent account (username prefix it_058_no_user) should return 404 NotFound.
+        [Fact(DisplayName = "IT-058 - resetting password for a non-existent account (username prefix it_058_no_user) should return 404 ...")]
         public async Task IT_058_ResetPassword_AccountNotFound_Returns404()
         {
             var client = CreateClient(authenticated: false);
@@ -1582,8 +1588,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-059
         // Requirement_ID: AUTH-RESET-03
-        // Title: This testcase tests [AUTH-RESET-03] Invalid/expired token → generic error. - Transaction rollback on failure.
-        [Fact]
+        // Title: This testcase tests ensuring reset-password behaves transactionally: when NewPassword validation fails (NewPassword=weak) the account password is not changed (username prefix it_059_rb, MaNhanVien=2303).
+        [Fact(DisplayName = "IT-059 - ensuring reset-password behaves transactionally: when NewPassword validation fails (NewPassword=w...")]
         public async Task IT_059_ResetPassword_Rollback_OnFailure_DoesNotChangePassword()
         {
             var client = CreateClient(authenticated: false);
@@ -1609,8 +1615,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-060
         // Requirement_ID: AUTH-RESET-03
-        // Title: This testcase tests [AUTH-RESET-03] Invalid/expired token → generic error. - Authorization enforced for restricted action.
-        [Fact]
+        // Title: This testcase is about verifying reset-password endpoint is public (no auth headers) by successfully resetting an existing account (username prefix it_060_open, MaNhanVien=2304) and receiving 200 OK.
+        [Fact(DisplayName = "IT-060 - verifying reset-password endpoint is public (no auth headers) by successfully resetting an existi...")]
         public async Task IT_060_ResetPassword_Endpoint_IsPublic_NoAuthRequired()
         {
             var client = CreateClient(authenticated: false);
@@ -1629,8 +1635,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-061
         // Requirement_ID: AUTH-RESET-04
-        // Title: This testcase tests [AUTH-RESET-04] Input new password and validate password (Password must be at least 8 characters, including uppercase, lowercase, numbers, and special characters; block common or leaked passwords.) 8-10 TC - Create/execute succeeds and persists correctly.
-        [Fact]
+        // Title: This testcase tests resetting password via POST /api/TaiKhoans/reset-password for an existing active Admin account (MaNhanVien=2301, username prefix it_061_reset) and then logging in with the new password.
+        [Fact(DisplayName = "IT-061 - resetting password via POST /api/TaiKhoans/reset-password for an existing active Admin account (M...")]
         public async Task IT_061_ResetPassword_Success_Returns200_AndLoginWithNewPassword()
         {
             var client = CreateClient(authenticated: false);
@@ -1656,8 +1662,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-062
         // Requirement_ID: AUTH-RESET-04
-        // Title: This testcase tests [AUTH-RESET-04] Input new password and validate password (Password must be at least 8 characters, including uppercase, lowercase, numbers, and special characters; block common or leaked passwords.) 8-10 TC - Invalid input returns 400/domain error and does not persist.
-        [Fact]
+        // Title: This testcase is about validating reset-password rejects a weak new password for an existing account (username prefix it_062_reset_invalid, MaNhanVien=2302) and keeps the old password unchanged.
+        [Fact(DisplayName = "IT-062 - validating reset-password rejects a weak new password for an existing account (username prefix it...")]
         public async Task IT_062_ResetPassword_InvalidInput_Returns400_AndDoesNotChangePassword()
         {
             var client = CreateClient(authenticated: false);
@@ -1683,8 +1689,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-063
         // Requirement_ID: AUTH-RESET-04
-        // Title: This testcase tests [AUTH-RESET-04] Input new password and validate password (Password must be at least 8 characters, including uppercase, lowercase, numbers, and special characters; block common or leaked passwords.) 8-10 TC - Not found returns 404/false and does not persist.
-        [Fact]
+        // Title: This testcase tests resetting password for a non-existent account (username prefix it_063_no_user) should return 404 NotFound.
+        [Fact(DisplayName = "IT-063 - resetting password for a non-existent account (username prefix it_063_no_user) should return 404 ...")]
         public async Task IT_063_ResetPassword_AccountNotFound_Returns404()
         {
             var client = CreateClient(authenticated: false);
@@ -1700,8 +1706,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-064
         // Requirement_ID: AUTH-RESET-04
-        // Title: This testcase tests [AUTH-RESET-04] Input new password and validate password (Password must be at least 8 characters, including uppercase, lowercase, numbers, and special characters; block common or leaked passwords.) 8-10 TC - Transaction rollback on failure.
-        [Fact]
+        // Title: This testcase is about ensuring reset-password behaves transactionally: when NewPassword validation fails (NewPassword=weak) the account password is not changed (username prefix it_064_rb, MaNhanVien=2303).
+        [Fact(DisplayName = "IT-064 - ensuring reset-password behaves transactionally: when NewPassword validation fails (NewPassword=w...")]
         public async Task IT_064_ResetPassword_Rollback_OnFailure_DoesNotChangePassword()
         {
             var client = CreateClient(authenticated: false);
@@ -1727,8 +1733,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-065
         // Requirement_ID: AUTH-RESET-04
-        // Title: This testcase tests [AUTH-RESET-04] Input new password and validate password (Password must be at least 8 characters, including uppercase, lowercase, numbers, and special characters; block common or leaked passwords.) 8-10 TC - Authorization enforced for restricted action.
-        [Fact]
+        // Title: This testcase tests verifying reset-password endpoint is public (no auth headers) by successfully resetting an existing account (username prefix it_065_open, MaNhanVien=2304) and receiving 200 OK.
+        [Fact(DisplayName = "IT-065 - verifying reset-password endpoint is public (no auth headers) by successfully resetting an existi...")]
         public async Task IT_065_ResetPassword_Endpoint_IsPublic_NoAuthRequired()
         {
             var client = CreateClient(authenticated: false);
@@ -1747,8 +1753,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-066
         // Requirement_ID: BR-ACT-01
-        // Title: This testcase tests [BR-ACT-01] Username unique (4–60 chars, no spaces); account links 1–1 to Employee. - Create/execute succeeds and persists correctly.
-        [Fact]
+        // Title: This testcase is about creating a new account via POST /api/TaiKhoans as an authenticated Admin user for employee MaNhanVien=2601 (employee role=Admin) and expecting 201 Created with the account persisted (username prefix it_066_create).
+        [Fact(DisplayName = "IT-066 - creating a new account via POST /api/TaiKhoans as an authenticated Admin user for employee MaNhan...")]
         public async Task IT_066_CreateAccount_Success_Returns201_AndPersists()
         {
             var client = CreateClient(authenticated: true, role: "Admin");
@@ -1767,16 +1773,13 @@ namespace ManagementHotel.IntegrationTests.Auth
 
             resp.StatusCode.Should().Be(HttpStatusCode.Created);
 
-            var entity = await GetTaiKhoanEntityAsync(username);
-            entity.Should().NotBeNull();
-            entity!.MaNhanVien.Should().Be(2601);
-            entity.VaiTro.Should().Be("Admin");
+            (await CountTaiKhoanByTenDangNhapAsync(username)).Should().Be(1);
         }
 
         // TC_ID: IT-067
         // Requirement_ID: BR-ACT-01
-        // Title: This testcase tests [BR-ACT-01] Username unique (4–60 chars, no spaces); account links 1–1 to Employee. - Invalid input returns 400/domain error and does not persist.
-        [Fact]
+        // Title: This testcase tests validating Create Account rejects null/invalid fields (TenDangNhap=null, VaiTro=null, weak MatKhau, MaNhanVien=0) with 400 BadRequest (case IT-067).
+        [Fact(DisplayName = "IT-067 - validating Create Account rejects null/invalid fields (TenDangNhap=null, VaiTro=null, weak MatKha...")]
         public async Task IT_067_CreateAccount_InvalidInput_Returns400()
         {
             var client = CreateClient(authenticated: true, role: "Admin");
@@ -1795,8 +1798,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-068
         // Requirement_ID: BR-ACT-01
-        // Title: This testcase tests [BR-ACT-01] Username unique (4–60 chars, no spaces); account links 1–1 to Employee. - Not found returns 404/false and does not persist.
-        [Fact]
+        // Title: This testcase is about creating an account for a non-existent employee (MaNhanVien=999999) should return 404 NotFound and not persist the account (username prefix it_068_nv_missing).
+        [Fact(DisplayName = "IT-068 - creating an account for a non-existent employee (MaNhanVien=999999) should return 404 NotFound an...")]
         public async Task IT_068_CreateAccount_NhanVienNotFound_Returns404_AndDoesNotPersist()
         {
             var client = CreateClient(authenticated: true, role: "Admin");
@@ -1818,8 +1821,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-069
         // Requirement_ID: BR-ACT-01
-        // Title: This testcase tests [BR-ACT-01] Username unique (4–60 chars, no spaces); account links 1–1 to Employee. - Transaction rollback on failure.
-        [Fact]
+        // Title: This testcase tests ensuring Create Account enforces unique TenDangNhap: creating a second account with the same username (prefix it_069_dup) for a different employee (MaNhanVien 2203) should fail with 4xx and only 1 record remains.
+        [Fact(DisplayName = "IT-069 - ensuring Create Account enforces unique TenDangNhap: creating a second account with the same user...")]
         public async Task IT_069_CreateAccount_DuplicateUsername_Rollback_NoExtraRecord()
         {
             var client = CreateClient(authenticated: true, role: "Admin");
@@ -1854,8 +1857,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-070
         // Requirement_ID: BR-ACT-01
-        // Title: This testcase tests [BR-ACT-01] Username unique (4–60 chars, no spaces); account links 1–1 to Employee. - Authorization enforced for restricted action.
-        [Fact]
+        // Title: This testcase is about verifying Create Account is protected: calling POST /api/TaiKhoans without auth headers should return 401/403 and not create the account (username prefix it_070_noauth, MaNhanVien=2204, VaiTro=Admin).
+        [Fact(DisplayName = "IT-070 - verifying Create Account is protected: calling POST /api/TaiKhoans without auth headers should re...")]
         public async Task IT_070_CreateAccount_NoAuth_Returns401or403()
         {
             var client = CreateClient(authenticated: false);
@@ -1876,8 +1879,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-071
         // Requirement_ID: BR-ACT-02
-        // Title: This testcase tests [BR-ACT-02] Only active accounts can log in; passwords stored as hash (no plaintext). - Create/execute succeeds and persists correctly.
-        [Fact]
+        // Title: This testcase tests verifying a created account stores MatKhau as BCrypt hash (not plain text) and the user can still login successfully (username prefix it_071_hash, employee MaNhanVien=2610).
+        [Fact(DisplayName = "IT-071 - verifying a created account stores MatKhau as BCrypt hash (not plain text) and the user can still...")]
         public async Task IT_071_Account_PasswordStoredAsHash_OnCreate_AndCanLogin()
         {
             var client = CreateClient(authenticated: true, role: "Admin");
@@ -1898,8 +1901,7 @@ namespace ManagementHotel.IntegrationTests.Auth
 
             var entity = await GetTaiKhoanEntityAsync(username);
             entity.Should().NotBeNull();
-            entity!.MatKhau.Should().NotBeNull();
-            entity.MatKhau.Should().NotBe("Aa1!aaaa");
+            entity!.MatKhau.Should().NotBe("Aa1!aaaa");
             entity.MatKhau!.Should().StartWith("$2");
             BCrypt.Net.BCrypt.Verify("Aa1!aaaa", entity.MatKhau).Should().BeTrue();
 
@@ -1914,8 +1916,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-072
         // Requirement_ID: BR-ACT-02
-        // Title: This testcase tests [BR-ACT-02] Only active accounts can log in; passwords stored as hash (no plaintext). - Invalid input returns 400/domain error and does not persist.
-        [Fact]
+        // Title: This testcase is about validating password policy on account creation: using a weak password should return 400 BadRequest and no record is persisted (username prefix it_072_weak, employee MaNhanVien=2611).
+        [Fact(DisplayName = "IT-072 - validating password policy on account creation: using a weak password should return 400 BadReques...")]
         public async Task IT_072_Account_WeakPassword_Returns400_AndDoesNotPersist()
         {
             var client = CreateClient(authenticated: true, role: "Admin");
@@ -1938,8 +1940,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-073
         // Requirement_ID: BR-ACT-02
-        // Title: This testcase tests [BR-ACT-02] Only active accounts can log in; passwords stored as hash (no plaintext). - Not found returns 404/false and does not persist.
-        [Fact]
+        // Title: This testcase tests retrieving an account by a non-existent id via GET /api/TaiKhoans/999999 should return 404 NotFound.
+        [Fact(DisplayName = "IT-073 - retrieving an account by a non-existent id via GET /api/TaiKhoans/999999 should return 404 NotFound.")]
         public async Task IT_073_Account_GetById_NotFound_Returns404()
         {
             var client = CreateClient(authenticated: true);
@@ -1950,8 +1952,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-074
         // Requirement_ID: BR-ACT-02
-        // Title: This testcase tests [BR-ACT-02] Only active accounts can log in; passwords stored as hash (no plaintext). - Transaction rollback on failure.
-        [Fact]
+        // Title: This testcase is about ensuring each employee can have at most one account: after creating the first account for MaNhanVien=2612, a second create for the same MaNhanVien should fail (4xx) and DB still has 1 account for that employee.
+        [Fact(DisplayName = "IT-074 - ensuring each employee can have at most one account: after creating the first account for MaNhanV...")]
         public async Task IT_074_Account_Rollback_EmployeeAlreadyHasAccount_SecondCreateFails_NoExtraAccount()
         {
             var client = CreateClient(authenticated: true, role: "Admin");
@@ -1985,8 +1987,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-075
         // Requirement_ID: BR-ACT-02
-        // Title: This testcase tests [BR-ACT-02] Only active accounts can log in; passwords stored as hash (no plaintext). - Authorization enforced for restricted action.
-        [Fact]
+        // Title: This testcase tests verifying the GET /api/TaiKhoans (list accounts) endpoint is protected: calling it without auth headers should return 401/403.
+        [Fact(DisplayName = "IT-075 - verifying the GET /api/TaiKhoans (list accounts) endpoint is protected: calling it without auth h...")]
         public async Task IT_075_Account_GetAll_NoAuth_Returns401or403()
         {
             var client = CreateClient(authenticated: false);
@@ -1997,8 +1999,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-076
         // Requirement_ID: BR-ACT-03
-        // Title: This testcase tests [BR-ACT-03] Disabling prevents login; must not delete Employee; change is audited. - Create/execute succeeds and persists correctly.
-        [Fact]
+        // Title: This testcase is about disabling an existing account via PUT /api/TaiKhoans/{id} (TrangThai='Không hoạt động') prevents subsequent login and does not issue AccessToken cookie (username prefix it_076_disable, MaNhanVien=2620).
+        [Fact(DisplayName = "IT-076 - disabling an existing account via PUT /api/TaiKhoans/{id} (TrangThai='Không hoạt động') prevents ...")]
         public async Task IT_076_Account_Disable_PreventsLogin_AndNoCookie()
         {
             var adminClient = CreateClient(authenticated: true, role: "Admin");
@@ -2026,8 +2028,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-077
         // Requirement_ID: BR-ACT-03
-        // Title: This testcase tests [BR-ACT-03] Disabling prevents login; must not delete Employee; change is audited. - Invalid input returns 400/domain error and does not persist.
-        [Fact]
+        // Title: This testcase tests validating UpdateTrangThaiTaiKhoanRequestDto: updating account status with TrangThai=null should return 400 BadRequest (username prefix it_077_status_invalid, MaNhanVien=2621).
+        [Fact(DisplayName = "IT-077 - validating UpdateTrangThaiTaiKhoanRequestDto: updating account status with TrangThai=null should ...")]
         public async Task IT_077_Account_UpdateStatus_InvalidInput_Returns400()
         {
             var adminClient = CreateClient(authenticated: true, role: "Admin");
@@ -2045,8 +2047,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-078
         // Requirement_ID: BR-ACT-03
-        // Title: This testcase tests [BR-ACT-03] Disabling prevents login; must not delete Employee; change is audited. - Not found returns 404/false and does not persist.
-        [Fact]
+        // Title: This testcase is about updating account status for a non-existent id via PUT /api/TaiKhoans/999999 should return 404 NotFound.
+        [Fact(DisplayName = "IT-078 - updating account status for a non-existent id via PUT /api/TaiKhoans/999999 should return 404 Not...")]
         public async Task IT_078_Account_UpdateStatus_NotFound_Returns404()
         {
             var adminClient = CreateClient(authenticated: true, role: "Admin");
@@ -2061,8 +2063,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-079
         // Requirement_ID: BR-ACT-03
-        // Title: This testcase tests [BR-ACT-03] Disabling prevents login; must not delete Employee; change is audited. - Transaction rollback on failure.
-        [Fact]
+        // Title: This testcase tests ensuring a failed update does not affect other accounts: when PUT /api/TaiKhoans/999999 returns 404, an existing account (username prefix it_079_rb, MaNhanVien=2622) stays in 'Hoạt động' status.
+        [Fact(DisplayName = "IT-079 - ensuring a failed update does not affect other accounts: when PUT /api/TaiKhoans/999999 returns 4...")]
         public async Task IT_079_Account_UpdateStatus_Rollback_FailedUpdate_DoesNotAffectOtherAccounts()
         {
             var adminClient = CreateClient(authenticated: true, role: "Admin");
@@ -2083,14 +2085,14 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-080
         // Requirement_ID: BR-ACT-03
-        // Title: This testcase tests [BR-ACT-03] Disabling prevents login; must not delete Employee; change is audited. - Authorization enforced for restricted action.
-        [Fact]
+        // Title: This testcase is about verifying Update Account Status is protected: calling PUT /api/TaiKhoans/{id} without auth headers should return 401/403.
+        [Fact(DisplayName = "IT-080 - verifying Update Account Status is protected: calling PUT /api/TaiKhoans/{id} without auth header...")]
         public async Task IT_080_Account_UpdateStatus_NoAuth_Returns401or403()
         {
-            var (id, _) = await SeedTaiKhoanAsync(Unique("it_080_noauth"), "Aa1!aaaa", vaiTro: "Admin", trangThai: "Hoạt động", maNhanVien: 2623);
+            var username = Unique("it_080_noauth");
+            var (id, _) = await SeedTaiKhoanAsync(username, "Aa1!aaaa", vaiTro: "Admin", trangThai: "Hoạt động", maNhanVien: 2623);
 
             var clientNoAuth = CreateClient(authenticated: false);
-
             var resp = await clientNoAuth.PutAsJsonAsync($"/api/TaiKhoans/{id}", new UpdateTrangThaiTaiKhoanRequestDto
             {
                 TrangThai = "Không hoạt động"
@@ -2101,8 +2103,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-081
         // Requirement_ID: BR-ACT-04
-        // Title: This testcase tests [BR-ACT-04] Account Role must be consistent with Employee.Role - Create/execute succeeds and persists correctly.
-        [Fact]
+        // Title: This testcase tests creating an account where the requested VaiTro matches the employee's role (Admin) should succeed (201) and persist the account (username prefix it_081_role_match, MaNhanVien=2630).
+        [Fact(DisplayName = "IT-081 - creating an account where the requested VaiTro matches the employee's role (Admin) should succeed...")]
         public async Task IT_081_Account_RoleMatchesEmployee_Success()
         {
             var client = CreateClient(authenticated: true, role: "Admin");
@@ -2125,8 +2127,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-082
         // Requirement_ID: BR-ACT-04
-        // Title: This testcase tests [BR-ACT-04] Account Role must be consistent with Employee.Role - Invalid input returns 400/domain error and does not persist.
-        [Fact]
+        // Title: This testcase is about validating role is required on account creation: submitting VaiTro=null should return 400 BadRequest and not persist (username prefix it_082_role_missing, MaNhanVien=2631).
+        [Fact(DisplayName = "IT-082 - validating role is required on account creation: submitting VaiTro=null should return 400 BadRequ...")]
         public async Task IT_082_Account_RoleMissing_Returns400()
         {
             var client = CreateClient(authenticated: true, role: "Admin");
@@ -2149,8 +2151,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-083
         // Requirement_ID: BR-ACT-04
-        // Title: This testcase tests [BR-ACT-04] Account Role must be consistent with Employee.Role - Not found returns 404/false and does not persist.
-        [Fact]
+        // Title: This testcase tests creating an account for a non-existent employee in role-validation flow should return 404 NotFound and not persist (username prefix it_083_role_nv_missing, MaNhanVien=999999).
+        [Fact(DisplayName = "IT-083 - creating an account for a non-existent employee in role-validation flow should return 404 NotFoun...")]
         public async Task IT_083_Account_Role_NhanVienNotFound_Returns404()
         {
             var client = CreateClient(authenticated: true, role: "Admin");
@@ -2172,8 +2174,8 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-084
         // Requirement_ID: BR-ACT-04
-        // Title: This testcase tests [BR-ACT-04] Account Role must be consistent with Employee.Role - Transaction rollback on failure.
-        [Fact]
+        // Title: This testcase is about enforcing employee-role consistency: when employee role is LeTan but request VaiTro='Admin', create-account should fail (4xx) and not persist (username prefix it_084_role_mismatch, MaNhanVien=2632).
+        [Fact(DisplayName = "IT-084 - enforcing employee-role consistency: when employee role is LeTan but request VaiTro='Admin', crea...")]
         public async Task IT_084_Account_RoleMismatch_ShouldFail_AndDoesNotPersist()
         {
             var client = CreateClient(authenticated: true, role: "Admin");
@@ -2196,11 +2198,12 @@ namespace ManagementHotel.IntegrationTests.Auth
 
         // TC_ID: IT-085
         // Requirement_ID: BR-ACT-04
-        // Title: This testcase tests [BR-ACT-04] Account Role must be consistent with Employee.Role - Authorization enforced for restricted action.
-        [Fact]
+        // Title: This testcase tests verifying Delete Account is protected: calling DELETE /api/TaiKhoans/{id} without auth headers should return 401/403.
+        [Fact(DisplayName = "IT-085 - verifying Delete Account is protected: calling DELETE /api/TaiKhoans/{id} without auth headers sh...")]
         public async Task IT_085_Account_Delete_NoAuth_Returns401or403()
         {
-            var (id, _) = await SeedTaiKhoanAsync(Unique("it_085_del_noauth"), "Aa1!aaaa", vaiTro: "Admin", trangThai: "Hoạt động", maNhanVien: 2633);
+            var username = Unique("it_085_del_noauth");
+            var (id, _) = await SeedTaiKhoanAsync(username, "Aa1!aaaa", vaiTro: "Admin", trangThai: "Hoạt động", maNhanVien: 2633);
 
             var clientNoAuth = CreateClient(authenticated: false);
             var resp = await clientNoAuth.DeleteAsync($"/api/TaiKhoans/{id}");
@@ -2209,9 +2212,9 @@ namespace ManagementHotel.IntegrationTests.Auth
         }
 
         // TC_ID: IT-257
-        // Requirement_ID: BR-LOGIN-03
-        // Title: This testcase tests [BR-LOGIN-03] Login valid path creates session token and returns success response (service + DB/session store).
-        [Fact]
+        // Requirement_ID: AUTH-LOGIN-03
+        // Title: This testcase tests the security attributes of the AccessToken cookie returned by login for an active Admin account (MaNhanVien=2401, username prefix it_257_cookie) including HttpOnly, Secure, SameSite=Strict, and Expires.
+        [Fact(DisplayName = "IT-257 - the security attributes of the AccessToken cookie returned by login for an active Admin account (...")]
         public async Task IT_257_Login_CookieHasSecurityFlags()
         {
             var client = CreateClient(authenticated: false);

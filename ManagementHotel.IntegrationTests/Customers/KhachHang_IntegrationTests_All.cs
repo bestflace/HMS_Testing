@@ -1,4 +1,4 @@
-// Auto-generated improved integration test file addressing isolation, auth flexibility, and helper hygiene.
+// Customer (KhachHang) integration tests (xUnit)
 // Notes:
 // - Each test gets its own WebApplicationFactory instance (no shared DB state across tests).
 // - DB can be reset explicitly if needed.
@@ -218,7 +218,7 @@ namespace ManagementHotel.IntegrationTests.Customers
         private Task<KhachHang?> FindCustomerAsync(int id)
             => WithDbAsync(db => db.khachHangs.FindAsync(id).AsTask());
 
-        private Task<int> SeedCustomerAsync(string cccd, string name = "Nguyen Van A", string phone = "0912345678", string status = "Active")
+        private Task<int> SeedCustomerAsync(string cccd, string name = "John Doe", string phone = "0912345678", string status = "Active")
             => WithDbAsync(async db =>
             {
                 var entity = new KhachHang
@@ -227,8 +227,8 @@ namespace ManagementHotel.IntegrationTests.Customers
                     CCCD = cccd,
                     SoDienThoai = phone,
                     TrangThai = status,
-                    Email = "seed@test.com",
-                    DiaChi = "HCM"
+                    Email = "seed.user@test.com",
+                    DiaChi = "Ho Chi Minh City"
                 };
 
                 db.khachHangs.Add(entity);
@@ -339,12 +339,12 @@ namespace ManagementHotel.IntegrationTests.Customers
         {
             var payload = new
             {
-                hoTen = "Nguyen Van A",
+                hoTen = "John Doe",
                 soDienThoai = "0912345678",
                 trangThai = "Active",
                 cccd = "111111111111",
-                email = "a@test.com",
-                diaChi = "HCM"
+                email = "john.doe@test.com",
+                diaChi = "Ho Chi Minh City"
             };
 
             var res = await _client.PostAsync("/api/khachhangs", JsonBody(payload));
@@ -373,8 +373,8 @@ namespace ManagementHotel.IntegrationTests.Customers
                 soDienThoai = "0912345678",
                 trangThai = "Active",
                 cccd = "222222222222",
-                email = "a@test.com",
-                diaChi = "HCM"
+                email = "john.doe@test.com",
+                diaChi = "Ho Chi Minh City"
             };
 
             var res = await _client.PostAsync("/api/khachhangs", JsonBody(payload));
@@ -425,12 +425,12 @@ namespace ManagementHotel.IntegrationTests.Customers
         {
             var payload = new
             {
-                hoTen = "Nguyen Van A",
+                hoTen = "John Doe",
                 soDienThoai = "01234567",
                 trangThai = "Active",
                 cccd = "444444444444",
-                email = "a@test.com",
-                diaChi = "HCM"
+                email = "john.doe@test.com",
+                diaChi = "Ho Chi Minh City"
             };
 
             var res = await _client.PostAsync("/api/khachhangs", JsonBody(payload));
@@ -444,7 +444,7 @@ namespace ManagementHotel.IntegrationTests.Customers
 
             var payload = new
             {
-                hoTen = "Nguyen Van A",
+                hoTen = "John Doe",
                 soDienThoai = "09A12",
                 trangThai = "Active",
                 cccd = "555555555555"
@@ -470,7 +470,7 @@ namespace ManagementHotel.IntegrationTests.Customers
 
             var payload = new
             {
-                hoTen = "Nguyen Van A",
+                hoTen = "John Doe",
                 soDienThoai = "123", // too short
                 trangThai = "Active",
                 cccd = "666666666666"
@@ -498,7 +498,7 @@ namespace ManagementHotel.IntegrationTests.Customers
         {
             var payload = new
             {
-                hoTen = "Nguyen Van A",
+                hoTen = "John Doe",
                 soDienThoai = "0912345678",
                 trangThai = "Active",
                 cccd = "888888888888"
@@ -515,7 +515,7 @@ namespace ManagementHotel.IntegrationTests.Customers
 
             var payload = new
             {
-                hoTen = "Nguyen Van A",
+                hoTen = "John Doe",
                 soDienThoai = "0912345678",
                 trangThai = "Active",
                 cccd = "ABC" // invalid
@@ -539,7 +539,7 @@ namespace ManagementHotel.IntegrationTests.Customers
         {
             var first = new
             {
-                hoTen = "Nguyen Van A",
+                hoTen = "John Doe",
                 soDienThoai = "0912345678",
                 trangThai = "Active",
                 cccd = "999999999999"
@@ -550,7 +550,7 @@ namespace ManagementHotel.IntegrationTests.Customers
 
             var dup = new
             {
-                hoTen = "Nguyen Van B",
+                hoTen = "Jane Doe",
                 soDienThoai = "0987654321",
                 trangThai = "Active",
                 cccd = "999999999999"
@@ -632,11 +632,11 @@ namespace ManagementHotel.IntegrationTests.Customers
 
             var payload = new
             {
-                hoTen = "Nguyen Van Updated",
+                hoTen = "John Van Updated",
                 soDienThoai = "0912345678",
                 trangThai = "Inactive",
                 email = "u@test.com",
-                diaChi = "DN"
+                diaChi = "Da Nang"
             };
 
             var res = await _client.PutAsync($"/api/khachhangs/{id}", JsonBody(payload));
@@ -655,7 +655,7 @@ namespace ManagementHotel.IntegrationTests.Customers
 
             var payload = new
             {
-                hoTen = "Nguyen Van A",
+                hoTen = "John Doe",
                 soDienThoai = "0912345678",
                 trangThai = "Invalid",
                 cccd = "171717171717"
@@ -672,7 +672,7 @@ namespace ManagementHotel.IntegrationTests.Customers
         {
             var payload = new
             {
-                hoTen = "Nguyen Van Updated",
+                hoTen = "John Van Updated",
                 soDienThoai = "0912345678",
                 trangThai = "Inactive"
             };
@@ -688,7 +688,7 @@ namespace ManagementHotel.IntegrationTests.Customers
 
             var payload = new
             {
-                hoTen = "Nguyen Van Updated",
+                hoTen = "John Van Updated",
                 soDienThoai = "0912345678",
                 trangThai = "Invalid"
             };
@@ -715,15 +715,15 @@ namespace ManagementHotel.IntegrationTests.Customers
         [Fact(DisplayName = "IT-126 (BR-CUS-06): Filter succeeds and returns expected customers")]
         public async Task IT_126_Filter_Succeeds()
         {
-            await SeedCustomerAsync(cccd: "191919191919", name: "Nguyen Van A");
-            await SeedCustomerAsync(cccd: "202020202020", name: "Tran Thi B");
+            await SeedCustomerAsync(cccd: "191919191919", name: "John Doe");
+            await SeedCustomerAsync(cccd: "202020202020", name: "Jane Tran");
 
-            var res = await _client.GetAsync("/api/khachhangs/filter?TenKhachHang=Nguyen");
+            var res = await _client.GetAsync("/api/khachhangs/filter?TenKhachHang=John");
             res.StatusCode.Should().Be(HttpStatusCode.OK);
 
             var list = await res.Content.ReadFromJsonAsync<List<KhachHangResponseDto>>();
             list.Should().NotBeNull();
-            list!.Should().OnlyContain(x => (x.HoTen ?? "").Contains("Nguyen"));
+            list!.Should().OnlyContain(x => (x.HoTen ?? "").Contains("John"));
         }
 
         [Fact(DisplayName = "IT-127 (BR-CUS-06): Invalid filter input returns 400 and does not modify data")]
@@ -758,7 +758,7 @@ namespace ManagementHotel.IntegrationTests.Customers
         [Fact(DisplayName = "IT-130 (BR-CUS-06): Authorization enforced for restricted action")]
         public async Task IT_130_Authorization_Enforced()
         {
-            var res = await _anon.GetAsync("/api/khachhangs/filter?TenKhachHang=Nguyen");
+            var res = await _anon.GetAsync("/api/khachhangs/filter?TenKhachHang=John");
             res.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         }
     }

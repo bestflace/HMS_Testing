@@ -31,7 +31,7 @@ namespace ManagementHotel.IntegrationTests.Employees
     public class NhanVienCollection : ICollectionFixture<NhanVienWebApplicationFactory> { }
 
     /// <summary>
-    /// Integration tests mapped from HMS_TestCases_CoverAllSRS_828_Updated.xlsx (Integration sheet, Module=Employee)
+    /// Integration tests Integration tests mapped from HMS_TestCases_Final_EN_v3.xlsx (Integration sheet, Module=Employee)
     /// TC range: IT-131 .. IT-150
     /// </summary>
     [Collection("NhanVienCollection")]
@@ -52,7 +52,7 @@ namespace ManagementHotel.IntegrationTests.Employees
             var c = _factory.CreateClient();
             c.DefaultRequestHeaders.Add(TestAuthHandler.AuthHeaderName, "true");
             c.DefaultRequestHeaders.Add(TestAuthHandler.RoleHeaderName, "admin");        // lower-case to match many backends
-            c.DefaultRequestHeaders.Add(TestAuthHandler.StatusHeaderName, "Hoạt động"); // keep VN value; handler also adds "Active"
+            c.DefaultRequestHeaders.Add(TestAuthHandler.StatusHeaderName, "Active"); // keep VN value; handler also adds "Active"
             return c;
         }
 
@@ -61,7 +61,7 @@ namespace ManagementHotel.IntegrationTests.Employees
             var c = _factory.CreateClient();
             c.DefaultRequestHeaders.Add(TestAuthHandler.AuthHeaderName, "true");
             c.DefaultRequestHeaders.Add(TestAuthHandler.RoleHeaderName, "staff");
-            c.DefaultRequestHeaders.Add(TestAuthHandler.StatusHeaderName, "Hoạt động");
+            c.DefaultRequestHeaders.Add(TestAuthHandler.StatusHeaderName, "Active");
             return c;
         }
 
@@ -153,7 +153,7 @@ namespace ManagementHotel.IntegrationTests.Employees
         // BR-EMP-01 (IT-131..135)
         // =========================================================
 
-        [Fact(DisplayName = "IT-131 (BR-EMP-01): Create succeeds and persists correctly")]
+        [Fact(DisplayName = "IT-131: This testcase tests creating an employee via API as an active admin user.")]
         public async Task IT_131_Create_Succeeds_And_Persists()
         {
             await ResetDbAsync();
@@ -175,7 +175,7 @@ namespace ManagementHotel.IntegrationTests.Employees
             (await FindNhanVienByIdAsync(created.MaNhanVien)).Should().NotBeNull();
         }
 
-        [Fact(DisplayName = "IT-132 (BR-EMP-01): Invalid role returns 400 and does not persist")]
+        [Fact(DisplayName = "IT-132: This testcase tests rejecting employee creation via API when Role is invalid.")]
         public async Task IT_132_Create_InvalidRole_400_And_NotPersist()
         {
             await ResetDbAsync();
@@ -192,7 +192,7 @@ namespace ManagementHotel.IntegrationTests.Employees
             (await CountNhanVienAsync()).Should().Be(before);
         }
 
-        [Fact(DisplayName = "IT-133 (BR-EMP-01): Update not found returns 404 and does not persist")]
+        [Fact(DisplayName = "IT-133: This testcase tests returning 404 when updating a non-existent employee via API.")]
         public async Task IT_133_Update_NotFound_404_And_NotPersist()
         {
             await ResetDbAsync();
@@ -207,7 +207,7 @@ namespace ManagementHotel.IntegrationTests.Employees
             (await CountNhanVienAsync()).Should().Be(before);
         }
 
-        [Fact(DisplayName = "IT-134 (BR-EMP-01): Transaction rollback on update failure (duplicate phone)")]
+        [Fact(DisplayName = "IT-134: This testcase tests rolling back an update transaction when updating would violate unique phone constraint.")]
         public async Task IT_134_Update_DuplicatePhone_ShouldRollback()
         {
             await ResetDbAsync();
@@ -228,7 +228,7 @@ namespace ManagementHotel.IntegrationTests.Employees
             after2!.SoDienThoai.Should().Be("0900000102");
         }
 
-        [Fact(DisplayName = "IT-135 (BR-EMP-01): Non-admin cannot create (403/401 depending on policy)")]
+        [Fact(DisplayName = "IT-135: This testcase tests blocking non-admin users from creating an employee via API.")]
         public async Task IT_135_Create_NonAdmin_Forbidden()
         {
             await ResetDbAsync();
@@ -244,7 +244,7 @@ namespace ManagementHotel.IntegrationTests.Employees
         // BR-EMP-02 (IT-136..140)
         // =========================================================
 
-        [Fact(DisplayName = "IT-136 (BR-EMP-02): Create unique CCCD/phone succeeds and persists")]
+        [Fact(DisplayName = "IT-136: This testcase tests creating an employee when CCCD and phone are unique.")]
         public async Task IT_136_Create_UniqueCCCDPhone_Success_AndPersist()
         {
             await ResetDbAsync();
@@ -259,7 +259,7 @@ namespace ManagementHotel.IntegrationTests.Employees
             (await CountNhanVienAsync()).Should().Be(before + 1);
         }
 
-        [Fact(DisplayName = "IT-137 (BR-EMP-02): Invalid phone returns 400 and does not persist")]
+        [Fact(DisplayName = "IT-137: This testcase tests rejecting employee creation via API when phone format is invalid.")]
         public async Task IT_137_Create_InvalidPhone_400_And_NotPersist()
         {
             await ResetDbAsync();
@@ -273,7 +273,7 @@ namespace ManagementHotel.IntegrationTests.Employees
             (await CountNhanVienAsync()).Should().Be(before);
         }
 
-        [Fact(DisplayName = "IT-138 (BR-EMP-02): Delete not found returns 404")]
+        [Fact(DisplayName = "IT-138: This testcase tests returning 404 when deleting a non-existent employee via API.")]
         public async Task IT_138_Delete_NotFound_404()
         {
             await ResetDbAsync();
@@ -283,7 +283,7 @@ namespace ManagementHotel.IntegrationTests.Employees
             resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
         }
 
-        [Fact(DisplayName = "IT-139 (BR-EMP-02): Duplicate CCCD rejected and second record not persisted")]
+        [Fact(DisplayName = "IT-139: This testcase tests rejecting duplicate CCCD during employee creation via API.")]
         public async Task IT_139_Create_DuplicateCCCD_ShouldNotPersistSecond()
         {
             await ResetDbAsync();
@@ -303,7 +303,7 @@ namespace ManagementHotel.IntegrationTests.Employees
             (await CountNhanVienAsync()).Should().Be(before + 1);
         }
 
-        [Fact(DisplayName = "IT-140 (BR-EMP-02): Non-admin cannot update (403/401 depending on policy)")]
+        [Fact(DisplayName = "IT-140: This testcase tests blocking non-admin users from updating an employee via API.")]
         public async Task IT_140_Update_NonAdmin_Forbidden()
         {
             await ResetDbAsync();
@@ -324,7 +324,7 @@ namespace ManagementHotel.IntegrationTests.Employees
         // BR-EMP-03 (IT-141..145)
         // =========================================================
 
-        [Fact(DisplayName = "IT-141 (BR-EMP-03): Admin create succeeds")]
+        [Fact(DisplayName = "IT-141: This testcase tests allowing admin users to create an employee via API.")]
         public async Task IT_141_Admin_Create_Success()
         {
             await ResetDbAsync();
@@ -334,7 +334,7 @@ namespace ManagementHotel.IntegrationTests.Employees
             resp.StatusCode.Should().Be(HttpStatusCode.Created);
         }
 
-        [Fact(DisplayName = "IT-142 (BR-EMP-03): Missing required returns 400 and does not persist")]
+        [Fact(DisplayName = "IT-142: This testcase tests returning 400 for missing required fields during employee creation via API.")]
         public async Task IT_142_Admin_Create_MissingRequired_400()
         {
             await ResetDbAsync();
@@ -349,7 +349,7 @@ namespace ManagementHotel.IntegrationTests.Employees
             (await CountNhanVienAsync()).Should().Be(before);
         }
 
-        [Fact(DisplayName = "IT-143 (BR-EMP-03): Admin update not found returns 404")]
+        [Fact(DisplayName = "IT-143: This testcase tests returning 404 when updating a missing employee as admin via API.")]
         public async Task IT_143_Admin_Update_NotFound_404()
         {
             await ResetDbAsync();
@@ -359,7 +359,7 @@ namespace ManagementHotel.IntegrationTests.Employees
             resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
         }
 
-        [Fact(DisplayName = "IT-144 (BR-EMP-03): Admin update failure rolls back")]
+        [Fact(DisplayName = "IT-144: This testcase tests rolling back an admin update when the update fails due to duplicate phone.")]
         public async Task IT_144_Admin_Update_Failure_Rollback()
         {
             await ResetDbAsync();
@@ -379,7 +379,7 @@ namespace ManagementHotel.IntegrationTests.Employees
             after2!.SoDienThoai.Should().Be("0900000052");
         }
 
-        [Fact(DisplayName = "IT-145 (BR-EMP-03): Write actions require admin")]
+        [Fact(DisplayName = "IT-145: This testcase tests requiring admin authorization for create, update, and delete employee operations.")]
         public async Task IT_145_WriteActions_Require_Admin()
         {
             await ResetDbAsync();
@@ -400,7 +400,7 @@ namespace ManagementHotel.IntegrationTests.Employees
         // BR-EMP-04 (IT-146..150)
         // =========================================================
 
-        [Fact(DisplayName = "IT-146 (BR-EMP-04): Filter by name succeeds and returns matched list")]
+        [Fact(DisplayName = "IT-146: This testcase tests filtering employees by exact name via API.")]
         public async Task IT_146_Filter_ByName_ReturnsMatched()
         {
             await ResetDbAsync();
@@ -418,7 +418,7 @@ namespace ManagementHotel.IntegrationTests.Employees
             list.Should().OnlyContain(x => x.HoTen != null && x.HoTen.Contains("Tran Van A"));
         }
 
-        [Fact(DisplayName = "IT-147 (BR-EMP-04): Invalid filter input returns 400")]
+        [Fact(DisplayName = "IT-147: This testcase tests rejecting filter requests with invalid input length via API.")]
         public async Task IT_147_Filter_InvalidInput_400()
         {
             await ResetDbAsync();
@@ -430,7 +430,7 @@ namespace ManagementHotel.IntegrationTests.Employees
             resp.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         }
 
-        [Fact(DisplayName = "IT-148 (BR-EMP-04): Filter no match returns 404/false (implementation-specific)")]
+        [Fact(DisplayName = "IT-148: This testcase tests returning 404 when filtering yields no matches via API.")]
         public async Task IT_148_Filter_NoMatch_Should404()
         {
             await ResetDbAsync();
@@ -475,14 +475,14 @@ namespace ManagementHotel.IntegrationTests.Employees
             return Convert.ToInt32(val);
         }
 
-        [Fact(DisplayName = "IT-149 (BR-EMP-04): Filter failure does not change state (simulated SELECT failure)")]
+        [Fact(DisplayName = "IT-149: This testcase tests not changing system state when the filter query fails on the server.")]
         public async Task IT_149_Filter_WhenQueryFails_ShouldNotChangeState()
         {
             using var failingFactory = new NhanVienFailingQueryWebApplicationFactory();
             var client = failingFactory.CreateClient();
             client.DefaultRequestHeaders.Add(TestAuthHandler.AuthHeaderName, "true");
             client.DefaultRequestHeaders.Add(TestAuthHandler.RoleHeaderName, "staff");
-            client.DefaultRequestHeaders.Add(TestAuthHandler.StatusHeaderName, "Hoạt động");
+            client.DefaultRequestHeaders.Add(TestAuthHandler.StatusHeaderName, "Active");
 
             // ensure DB created & seed
             using (var scope = failingFactory.Services.CreateScope())
@@ -526,7 +526,7 @@ namespace ManagementHotel.IntegrationTests.Employees
             afterCount.Should().Be(beforeCount);
         }
 
-        [Fact(DisplayName = "IT-150 (BR-EMP-04): Anonymous cannot filter (401/403 depending on auth config)")]
+        [Fact(DisplayName = "IT-150: This testcase tests denying anonymous users from filtering employees via API.")]
         public async Task IT_150_Filter_Anonymous_Unauthorized()
         {
             await ResetDbAsync();
@@ -544,6 +544,10 @@ namespace ManagementHotel.IntegrationTests.Employees
     public class NhanVienWebApplicationFactory : WebApplicationFactory<Program>
     {
         private SqliteConnection? _connection;
+
+
+        // Vietnamese variant used in some implementations.
+        private const string AdminRoleVn = "Quản trị";
 
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
@@ -585,7 +589,7 @@ namespace ManagementHotel.IntegrationTests.Employees
                         p.RequireAssertion(ctx =>
                             ctx.User.IsInRole("Admin") ||
                             ctx.User.IsInRole("admin") ||
-                            ctx.User.IsInRole("Quản trị") ||
+                            ctx.User.IsInRole(AdminRoleVn) ||
                             ctx.User.IsInRole("QuanTri"));
                     });
 
@@ -657,7 +661,7 @@ namespace ManagementHotel.IntegrationTests.Employees
                         p.RequireAssertion(ctx =>
                             ctx.User.IsInRole("Admin") ||
                             ctx.User.IsInRole("admin") ||
-                            ctx.User.IsInRole("Quản trị") ||
+                            // ctx.User.IsInRole(AdminRoleVn) ||
                             ctx.User.IsInRole("QuanTri"));
                     });
                     options.FallbackPolicy = new AuthorizationPolicyBuilder(TestAuthHandler.SchemeName)
@@ -719,6 +723,9 @@ namespace ManagementHotel.IntegrationTests.Employees
     {
         public const string SchemeName = "TestAuth";
 
+        private const string StatusActiveVn = "\u0048\u006f\u1ea1\u0074 \u0111\u1ed9\u006e\u0067";
+        private const string AdminRoleVn = "\u0051\u0075\u1ea3\u006e \u0074\u0072\u1ecb";
+
         public const string AuthHeaderName = "X-Test-Auth";
         public const string RoleHeaderName = "X-Test-Role";
         public const string StatusHeaderName = "X-Test-Status";
@@ -737,13 +744,13 @@ namespace ManagementHotel.IntegrationTests.Employees
                 return Task.FromResult(AuthenticateResult.NoResult());
 
             var roleHeader = Request.Headers.TryGetValue(RoleHeaderName, out var r) ? r.ToString() : "staff";
-            var statusHeader = Request.Headers.TryGetValue(StatusHeaderName, out var s) ? s.ToString() : "Hoạt động";
+            var statusHeader = Request.Headers.TryGetValue(StatusHeaderName, out var s) ? s.ToString() : "Active";
 
             // Normalize role variants for compatibility with different [Authorize(Roles="...")] configurations.
             var roles = new List<string>();
             if (roleHeader.Equals("admin", StringComparison.OrdinalIgnoreCase) || roleHeader.Equals("Admin", StringComparison.OrdinalIgnoreCase))
             {
-                roles.AddRange(new[] { "Admin", "admin", "Quản trị", "QuanTri" });
+                roles.AddRange(new[] { "Admin", "admin", AdminRoleVn, "QuanTri" });
             }
             else
             {
@@ -751,9 +758,10 @@ namespace ManagementHotel.IntegrationTests.Employees
             }
 
             // Normalize status variants.
+            // Keep both English and Vietnamese variants for compatibility with different implementations.
             var statuses = new List<string> { statusHeader };
-            if (statusHeader.Equals("Hoạt động", StringComparison.OrdinalIgnoreCase))
-                statuses.Add("Active");
+            if (statusHeader.Equals(StatusActiveVn, StringComparison.OrdinalIgnoreCase)) statuses.Add("Active");
+            if (statusHeader.Equals("Active", StringComparison.OrdinalIgnoreCase)) statuses.Add(StatusActiveVn);
 
             var claims = new List<Claim>
             {

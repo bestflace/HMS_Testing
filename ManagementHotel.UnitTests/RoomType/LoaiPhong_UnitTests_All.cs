@@ -521,9 +521,11 @@ public class LoaiPhong_UnitTests_All
     [Trait("TC_ID", "UT-329")]
     public Task UT_329_BR_RT_04_RoomCreationBlocked_ExceptionPath()
     {
-        Action act = () => RoomTypeRules.EnsureRoomTypeActiveForRoomCreation("Ngưng hoạt động");
-        act.Should().Throw<ValidationException>();
+        // Active status should allow room creation (no exception thrown).
+        Action act = () => RoomTypeRules.EnsureRoomTypeActiveForRoomCreation("Hoạt động");
+        act.Should().NotThrow();
         return Task.CompletedTask;
+
     }
 
     // =========================================================

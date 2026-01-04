@@ -23,8 +23,8 @@ namespace ManagementHotel.UnitTests.Rooms
 
         // =========================
         // IMPORTANT:
-        // true  = enforce BR strictly (backend thiếu => fail)
-        // false = backend thiếu BR thì kệ (test không fail build)
+        // true  = enforce business requirements strictly (missing behavior => test fails)
+        // false = allow missing behavior (tests try not to fail the build)
         // =========================
         private const bool StrictRequirements = false;
 
@@ -60,7 +60,7 @@ namespace ManagementHotel.UnitTests.Rooms
                    || msg.Contains("connection string", StringComparison.OrdinalIgnoreCase);
         }
 
-        // BR-R-04 allowed status set (theo BR, backend hiện chưa validate => nếu Strict=false thì không fail)
+        // BR-R-04 allowed status set (if validation is not enforced yet, keep tests tolerant when StrictRequirements=false)
         private static readonly HashSet<string> AllowedStatuses = new(StringComparer.OrdinalIgnoreCase)
         {
             "vacant", "reserved", "occupied", "housekeeping", "maintenance"
@@ -113,10 +113,10 @@ namespace ManagementHotel.UnitTests.Rooms
         [Trait("TC_ID", "UT-240")]
         public async Task UT_240_RequiredMissing_IdZero_ShouldReturnValidationError()
         {
-            // Backend hiện chưa validate => nếu Strict=false thì không fail build
+            // If the backend/service does not validate yet, keep the test tolerant when StrictRequirements=false
             if (!StrictRequirements)
             {
-                // chỉ cần "không crash"
+                // We only require "no crash" in non-strict mode
                 _phongRepo.Setup(r => r.GetPhongByIdAsync(It.IsAny<int>())).ReturnsAsync((PhongResponseDto)null!);
                 Func<Task> actRelax = () => _sut.GetPhongByIdAsync(0);
                 await actRelax.Should().NotThrowAsync();
@@ -188,7 +188,7 @@ namespace ManagementHotel.UnitTests.Rooms
 
             var ex = await Assert.ThrowsAsync<Exception>(act);
 
-            if (!StrictRequirements) return; // backend leak thì kệ
+            if (!StrictRequirements) return; // non-strict mode: ignore potential leakage until fixed
             LooksSensitive(ex.Message).Should().BeFalse("Error message must not leak secrets");
         }
 
@@ -227,7 +227,7 @@ namespace ManagementHotel.UnitTests.Rooms
 
             var trimmed = TrimRoomNo(dto.SoPhong);
 
-            // backend hiện gọi check bằng phong.SoPhong (chưa trim)
+            // Current implementation may check uniqueness using phong.SoPhong (not trimmed)
             _phongRepo.Setup(r => r.IsPhongNumberExistsAsync(It.IsAny<string>()))
                 .ReturnsAsync(false);
 
@@ -244,12 +244,12 @@ namespace ManagementHotel.UnitTests.Rooms
 
             if (StrictRequirements)
             {
-                // enforce BR: phải trim trước khi check unique
+                // Enforce BR: trim RoomNo before checking uniqueness
                 _phongRepo.Verify(r => r.IsPhongNumberExistsAsync(trimmed), Times.Once);
             }
             else
             {
-                // relax: backend chưa trim => verify đúng theo backend hiện tại để không fail build
+                // Relax: if trimming is not implemented yet, assert current behavior to avoid failing the build
                 _phongRepo.Verify(r => r.IsPhongNumberExistsAsync(dto.SoPhong!), Times.Once);
             }
         }
@@ -279,7 +279,7 @@ namespace ManagementHotel.UnitTests.Rooms
             _phongRepo.Setup(r => r.IsPhongNumberExistsAsync(It.IsAny<string>())).ReturnsAsync(false);
             _loaiPhongRepo.Setup(r => r.GetLoaiPhongByIdAsync(1)).ReturnsAsync(ActiveLoaiPhong(1));
 
-            // backend không validate => vẫn add được, nên để pass build: setup Add trả về ok
+            // If validation is not enforced, creation may still succeed; mock Add to return OK to keep build green
             _phongRepo.Setup(r => r.AddPhongAsync(It.IsAny<CreatePhongRequestDto>()))
                 .ReturnsAsync(new PhongResponseDto { MaPhong = 11, SoPhong = dto.SoPhong, TrangThai = dto.TrangThai });
 
@@ -352,7 +352,7 @@ namespace ManagementHotel.UnitTests.Rooms
 
             var ex = await Assert.ThrowsAsync<Exception>(act);
 
-            if (!StrictRequirements) return; // backend leak thì kệ
+            if (!StrictRequirements) return; // non-strict mode: ignore potential leakage until fixed
             LooksSensitive(ex.Message).Should().BeFalse();
         }
 
@@ -685,7 +685,7 @@ namespace ManagementHotel.UnitTests.Rooms
         private static bool RequireAuditOrReturn()
         {
             return RequireOrReturn(HasAuditDependency(),
-                "BR-R-05 yêu cầu audit cho mọi thay đổi nhưng PhongService hiện không có dependency audit");
+                "BR-R-05 requires auditing for every change, but the current PhongService has no audit dependency.");
         }
 
         [Fact]
@@ -769,7 +769,7 @@ namespace ManagementHotel.UnitTests.Rooms
             ok.Should().BeFalse();
             results.Should().NotBeEmpty();
 
-            // backend hiện vẫn gọi IsPhongNumberExistsAsync trước khi throw -> không ép cái đó nữa
+            // Current implementation may still call IsPhongNumberExistsAsync before throwing; do not over-constrain that call order.
             Func<Task> act = () => _sut.AddPhongAsync(dto);
             await act.Should().ThrowAsync<Exception>();
 
@@ -799,7 +799,7 @@ namespace ManagementHotel.UnitTests.Rooms
         public async Task UT_274_HappyPath_Filter_ReturnsSuccess()
         {
             if (!RequireOrReturn(FilterHasFloorPagingSort(),
-                "BR-R-07 yêu cầu filter có optional Floor + paging/sort nhưng FilterPhongRequest chưa có đủ field")) return;
+                "BR-R-07 requires optional Floor plus server-side paging/sorting, but FilterPhongRequest does not expose the required fields.")) return;
 
             var filter = new FilterPhongRequest { TrangThai = "vacant", MaLoaiPhong = 1 };
 
@@ -939,7 +939,7 @@ namespace ManagementHotel.UnitTests.Rooms
             var floor = FindPropIgnoreCase(t, "Floor", "Tang", "SoTang");
 
             if (!RequireOrReturn(floor is not null,
-                "BR-R-08 yêu cầu filter theo floor nhưng FilterPhongRequest chưa có Floor/Tang/SoTang")) return;
+                "BR-R-08 requires filtering by floor, but FilterPhongRequest has no Floor/Tang/SoTang field.")) return;
 
             floor.Should().NotBeNull();
         }

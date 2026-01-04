@@ -136,7 +136,7 @@ namespace ManagementHotel.IntegrationTests.InvoiceItems
         // IT-161..IT-165 (BR-IT-01)
         // =========================
 
-        [Fact(DisplayName = "IT-161 (BR-IT-01): POST succeeds and persists; item belongs to invoice; total += Qty*UnitPrice")]
+        [Fact(DisplayName = "IT-161 (BR-IT-01): POST /api/ChiTietHoaDons (Invoice=1, Service=10, Qty=2, UnitPrice=50) -> 201 and persists; Invoice total +=100")]
         public async Task IT_161_Post_Succeeds_Persists_TotalFormula()
         {
             await ResetAndSeedAsync(maHoaDon: 1, maDichVu: 10, tongTienHoaDon: 0);
@@ -169,7 +169,7 @@ namespace ManagementHotel.IntegrationTests.InvoiceItems
             tongTien.Should().Be(100);
         }
 
-        [Fact(DisplayName = "IT-162 (BR-IT-01): POST invalid input returns 400 and does not persist")]
+        [Fact(DisplayName = "IT-162 (BR-IT-01): POST invalid Qty=0 -> 400 and no persist")]
         public async Task IT_162_Post_InvalidQty_400_NoPersist()
         {
             await ResetAndSeedAsync(maHoaDon: 1, maDichVu: 10, tongTienHoaDon: 0);
@@ -191,7 +191,7 @@ namespace ManagementHotel.IntegrationTests.InvoiceItems
             tongTien.Should().Be(0);
         }
 
-        [Fact(DisplayName = "IT-163 (BR-IT-01): Not found returns 404/false and does not persist")]
+        [Fact(DisplayName = "IT-163 (BR-IT-01): POST with InvoiceId=999999 not found -> 404 and no persist")]
         public async Task IT_163_Post_NotFound_404_NoPersist()
         {
             await ResetAndSeedAsync(maHoaDon: 1, maDichVu: 10, tongTienHoaDon: 0);
@@ -215,7 +215,7 @@ namespace ManagementHotel.IntegrationTests.InvoiceItems
             tongTien.Should().Be(0);
         }
 
-        [Fact(DisplayName = "IT-164 (BR-IT-01): Transaction rollback on failure (DB state unchanged)")]
+        [Fact(DisplayName = "IT-164 (BR-IT-01): SaveChanges failure -> transaction rollback; DB unchanged")]
         public async Task IT_164_Rollback_OnFailure_NoPersist_TotalUnchanged()
         {
             await ResetAndSeedAsync(maHoaDon: 1, maDichVu: 10, tongTienHoaDon: 0);
@@ -246,7 +246,7 @@ namespace ManagementHotel.IntegrationTests.InvoiceItems
             after.tongTien.Should().Be(0);
         }
 
-        [Fact(DisplayName = "IT-165 (BR-IT-01): Authorization enforced for restricted action (POST)")]
+        [Fact(DisplayName = "IT-165 (BR-IT-01): POST requires auth -> 401/403 when unauthenticated")]
         public async Task IT_165_Authorization_Enforced_Post()
         {
             await ResetAndSeedAsync(maHoaDon: 1, maDichVu: 10, tongTienHoaDon: 0);
@@ -278,7 +278,7 @@ namespace ManagementHotel.IntegrationTests.InvoiceItems
         // IT-166..IT-170 (BR-IT-02)
         // =========================
 
-        [Fact(DisplayName = "IT-166 (BR-IT-02): POST succeeds and total increases by Qty*UnitPrice")]
+        [Fact(DisplayName = "IT-166 (BR-IT-02): POST (Qty=4, UnitPrice=25) -> persists; total +=100")]
         public async Task IT_166_Post_Formula_TotalIncreases()
         {
             await ResetAndSeedAsync(maHoaDon: 1, maDichVu: 10, tongTienHoaDon: 30);
@@ -299,7 +299,7 @@ namespace ManagementHotel.IntegrationTests.InvoiceItems
             tongTien.Should().Be(130); // 30 + (4*25)
         }
 
-        [Fact(DisplayName = "IT-167 (BR-IT-02): POST invalid input (negative UnitPrice) returns 400 and does not persist")]
+        [Fact(DisplayName = "IT-167 (BR-IT-02): POST invalid UnitPrice=-5 -> 400 and no persist")]
         public async Task IT_167_Post_NegativePrice_400_NoPersist()
         {
             await ResetAndSeedAsync(maHoaDon: 1, maDichVu: 10, tongTienHoaDon: 0);
@@ -320,7 +320,7 @@ namespace ManagementHotel.IntegrationTests.InvoiceItems
             tongTien.Should().Be(0);
         }
 
-        [Fact(DisplayName = "IT-168 (BR-IT-02): Not found returns 404/false and does not persist (DELETE)")]
+        [Fact(DisplayName = "IT-168 (BR-IT-02): DELETE /api/ChiTietHoaDons/999999 -> 404 and state unchanged")]
         public async Task IT_168_Delete_NotFound_404()
         {
             await ResetAndSeedAsync(maHoaDon: 1, maDichVu: 10, tongTienHoaDon: 0);
@@ -334,7 +334,7 @@ namespace ManagementHotel.IntegrationTests.InvoiceItems
             tongTien.Should().Be(0);
         }
 
-        [Fact(DisplayName = "IT-169 (BR-IT-02): Transaction rollback on failure (DB state unchanged)")]
+        [Fact(DisplayName = "IT-169 (BR-IT-02): SaveChanges failure on POST -> rollback; DB unchanged")]
         public async Task IT_169_Rollback_OnFailure_NoPersist_TotalUnchanged()
         {
             await ResetAndSeedAsync(maHoaDon: 1, maDichVu: 10, tongTienHoaDon: 0);
@@ -363,7 +363,7 @@ namespace ManagementHotel.IntegrationTests.InvoiceItems
             after.tongTien.Should().Be(0);
         }
 
-        [Fact(DisplayName = "IT-170 (BR-IT-02): Authorization enforced for restricted action (DELETE)")]
+        [Fact(DisplayName = "IT-170 (BR-IT-02): DELETE requires auth -> 401/403 when unauthenticated")]
         public async Task IT_170_Authorization_Enforced_Delete()
         {
             await ResetAndSeedAsync(maHoaDon: 1, maDichVu: 10, tongTienHoaDon: 0);

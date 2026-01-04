@@ -24,9 +24,9 @@ using Xunit;
 namespace ManagementHotel.IntegrationTests.Bookings
 {
     /// <summary>
-    /// INTEGRATION TESTS - BOOKING (Đặt phòng)
-    /// File này bám theo sheet "Integration" trong file testcase (Module = Booking).
-    /// Các test chạy với DB thật (SQLite in-memory) + TestAuth để bypass Authorize.
+    /// INTEGRATION TESTS - BOOKING
+    /// This file follows the "Integration" sheet in the testcase workbook (Module = Booking).
+    /// Tests run with a real DB (SQLite in-memory) + TestAuth to bypass authorization.
     /// </summary>
     public class DatPhong_IntegrationTests_All : IClassFixture<CustomWebApplicationFactory>
     {
@@ -127,7 +127,7 @@ namespace ManagementHotel.IntegrationTests.Bookings
         // BR-BK-01 (IT-086 .. IT-088)
         // ============================================================
 
-        [Fact(DisplayName = "IT-086 - POST /api/datphongs success => 201")]
+        [Fact(DisplayName = "IT-086 - This testcase tests that creating a booking with valid input returns HTTP 201 Created and a generated booking id.")]
         public async Task IT_086_CreateBooking_Success_ShouldReturn201()
         {
             var client = CreateAuthedClient();
@@ -142,7 +142,7 @@ namespace ManagementHotel.IntegrationTests.Bookings
             body!.MaDatPhong.Should().BeGreaterThan(0);
         }
 
-        [Fact(DisplayName = "IT-087 - POST /api/datphongs invalid ModelState (TrangThai null) => 400")]
+        [Fact(DisplayName = "IT-087 - This testcase tests that creating a booking with missing required field TrangThai returns HTTP 400 Bad Request.")]
         public async Task IT_087_CreateBooking_InvalidModel_ShouldReturn400()
         {
             var client = CreateAuthedClient();
@@ -163,7 +163,7 @@ namespace ManagementHotel.IntegrationTests.Bookings
             resp.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         }
 
-        [Fact(DisplayName = "IT-088 - POST /api/datphongs invalid date range => 400")]
+        [Fact(DisplayName = "IT-088 - This testcase tests that creating a booking with an invalid date range (check-in equals check-out) returns HTTP 400 Bad Request.")]
         public async Task IT_088_CreateBooking_InvalidDateRange_ShouldReturn400()
         {
             var client = CreateAuthedClient();
@@ -180,7 +180,7 @@ namespace ManagementHotel.IntegrationTests.Bookings
         // BR-BK-02 (IT-089 .. IT-092) - overlap
         // ============================================================
 
-        [Fact(DisplayName = "IT-089 - POST overlap with existing booking => 400")]
+        [Fact(DisplayName = "IT-089 - This testcase tests that creating an overlapping booking for the same room is rejected with HTTP 400 Bad Request.")]
         public async Task IT_089_CreateBooking_Overlap_ShouldReturn400()
         {
             var client = CreateAuthedClient();
@@ -197,7 +197,7 @@ namespace ManagementHotel.IntegrationTests.Bookings
             resp.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         }
 
-        [Fact(DisplayName = "IT-090 - POST overlap with cancelled booking should be allowed => 201")]
+        [Fact(DisplayName = "IT-090 - This testcase tests that an overlap with a cancelled booking does not block availability and returns HTTP 201 Created.")]
         public async Task IT_090_CreateBooking_OverlapWithCancelled_ShouldReturn201()
         {
             var client = CreateAuthedClient();
@@ -213,7 +213,7 @@ namespace ManagementHotel.IntegrationTests.Bookings
             resp.StatusCode.Should().Be(HttpStatusCode.Created);
         }
 
-        [Fact(DisplayName = "IT-091 - POST non-overlap: check-in at previous check-out => 201")]
+        [Fact(DisplayName = "IT-091 - This testcase tests the boundary rule that a booking starting exactly at a previous booking's check-out date is allowed.")]
         public async Task IT_091_CreateBooking_BoundaryNoOverlap_ShouldReturn201()
         {
             var client = CreateAuthedClient();
@@ -229,7 +229,7 @@ namespace ManagementHotel.IntegrationTests.Bookings
             resp.StatusCode.Should().Be(HttpStatusCode.Created);
         }
 
-        [Fact(DisplayName = "IT-092 - GET /api/datphongs/filter?trangThai= returns matching list")]
+        [Fact(DisplayName = "IT-092 - This testcase tests that filtering bookings by TrangThai returns only records with the requested status.")]
         public async Task IT_092_FilterByStatus_ShouldReturnMatching()
         {
             var client = CreateAuthedClient();
@@ -250,7 +250,7 @@ namespace ManagementHotel.IntegrationTests.Bookings
         // BR-BK-03 (IT-093) - room must be "Trống"
         // ============================================================
 
-        [Fact(DisplayName = "IT-093 - POST room not 'Trống' => 400")]
+        [Fact(DisplayName = "IT-093 - This testcase tests that booking a room that is not vacant is rejected with HTTP 400 Bad Request.")]
         public async Task IT_093_CreateBooking_RoomNotVacant_ShouldReturn400()
         {
             var client = CreateAuthedClient();
@@ -267,7 +267,7 @@ namespace ManagementHotel.IntegrationTests.Bookings
         // BR-BK-05 (IT-094 .. IT-095) - invoice creation when "Đang ở"
         // ============================================================
 
-        [Fact(DisplayName = "IT-094 - POST TrangThai='Đang ở' => response includes HoaDon")]
+        [Fact(DisplayName = "IT-094 - This testcase tests that creating an in-house booking ('Đang ở') returns HTTP 201 Created and includes invoice information.")]
         public async Task IT_094_CreateBooking_DangO_ShouldIncludeHoaDon()
         {
             var client = CreateAuthedClient();
@@ -285,7 +285,7 @@ namespace ManagementHotel.IntegrationTests.Bookings
             body.HoaDon.Should().NotBeNull();
         }
 
-        [Fact(DisplayName = "IT-095 - PUT TrangThai='Đang ở' creates HoaDon if missing")]
+        [Fact(DisplayName = "IT-095 - This testcase tests that updating a booking status to 'Đang ở' creates an invoice if it was missing.")]
         public async Task IT_095_UpdateStatus_ToDangO_ShouldCreateHoaDon()
         {
             var client = CreateAuthedClient();
@@ -312,7 +312,7 @@ namespace ManagementHotel.IntegrationTests.Bookings
         // BR-BK-06 (IT-096 .. IT-098) - reserved/ cancel flows
         // ============================================================
 
-        [Fact(DisplayName = "IT-096 - POST future check-in with TrangThai='Đã đặt' => 201 and HoaDon null")]
+        [Fact(DisplayName = "IT-096 - This testcase tests that a future reserved booking returns HTTP 201 Created and does not create an invoice.")]
         public async Task IT_096_CreateBooking_FutureReserved_ShouldHaveNoHoaDon()
         {
             var client = CreateAuthedClient();
@@ -326,7 +326,7 @@ namespace ManagementHotel.IntegrationTests.Bookings
             body!.HoaDon.Should().BeNull();
         }
 
-        [Fact(DisplayName = "IT-097 - PUT TrangThai='Đã hủy' => 200 Ok")]
+        [Fact(DisplayName = "IT-097 - This testcase tests that cancelling an existing booking via status update returns HTTP 200 OK and sets TrangThai='Đã hủy'.")]
         public async Task IT_097_UpdateStatus_ToDaHuy_ShouldReturnOk()
         {
             var client = CreateAuthedClient();
@@ -344,7 +344,7 @@ namespace ManagementHotel.IntegrationTests.Bookings
             updated!.TrangThai.Should().Be("Đã hủy");
         }
 
-        [Fact(DisplayName = "IT-098 - POST customer inactive => 400")]
+        [Fact(DisplayName = "IT-098 - This testcase tests that creating a booking for an inactive customer is rejected with HTTP 400 Bad Request.")]
         public async Task IT_098_CreateBooking_CustomerInactive_ShouldReturn400()
         {
             var client = CreateAuthedClient();
@@ -361,7 +361,7 @@ namespace ManagementHotel.IntegrationTests.Bookings
         // BR-BK-07 (IT-099 .. IT-100) - occupied/in-house + list endpoints
         // ============================================================
 
-        [Fact(DisplayName = "IT-099 - GET /api/datphongs returns list")]
+        [Fact(DisplayName = "IT-099 - This testcase tests that the bookings list endpoint returns HTTP 200 OK and a non-empty list when data exists.")]
         public async Task IT_099_GetAll_ShouldReturnList()
         {
             var client = CreateAuthedClient();
@@ -377,7 +377,7 @@ namespace ManagementHotel.IntegrationTests.Bookings
             list!.Count.Should().BeGreaterThan(0);
         }
 
-        [Fact(DisplayName = "IT-100 - GET /api/datphongs/{id} returns details")]
+        [Fact(DisplayName = "IT-100 - This testcase tests that the booking details endpoint returns HTTP 200 OK and the correct booking record by id.")]
         public async Task IT_100_GetById_ShouldReturnDetails()
         {
             var client = CreateAuthedClient();
@@ -411,7 +411,7 @@ namespace ManagementHotel.IntegrationTests.Bookings
             return room?.TrangThai;
         }
 
-        [Fact(DisplayName = "IT-251 | BR-BK-04 | Chargeable nights => HoaDon.TongTien = (NgayTra-NgayNhan).Days * GiaTheoDem")]
+        [Fact(DisplayName = "IT-251 - This testcase tests that invoice total equals chargeable nights multiplied by room price per night (checkout date excluded).")]
         public async Task IT_251_ChargeableNights_TotalAmount_ShouldMatchRoomRate()
         {
             // Arrange
@@ -443,7 +443,7 @@ namespace ManagementHotel.IntegrationTests.Bookings
             body.HoaDon!.TongTien.Should().Be(expectedTotal);
         }
 
-        [Fact(DisplayName = "IT-252 | BR-BK-05 | Cancel booking adjusts invoice total and frees room to 'Trống'")]
+        [Fact(DisplayName = "IT-252 - This testcase tests that cancelling an in-house booking recalculates invoice amount and releases the room back to vacant status.")]
         public async Task IT_252_Cancel_AdjustInvoice_And_FreeRoom_ShouldMatchTestcase()
         {
             // Arrange
@@ -494,10 +494,8 @@ namespace ManagementHotel.IntegrationTests.Bookings
             roomStatus.Should().Be("Trống", "BR-BK-05 expects freeing room after cancellation");
         }
 
-        [Fact(DisplayName = "IT-253 | BR-BK-06 | Scheduler auto set status (Missing backend => Skipped)", Skip =
-            "Backend chưa có Scheduler/BackgroundJob hoặc API trigger để auto-set trạng thái booking. " +
-            "Theo testcase BR-BK-06 cần có scheduler để tự set 'Đã đặt' khi Today < CheckInDate. " +
-            "Khi bạn implement scheduler (IHostedService / Hangfire / endpoint trigger), hãy mở Skip và assert đúng hành vi.")]
+        [Fact(DisplayName = "IT-253 - This testcase tests the daily scheduler behavior that automatically sets booking status based on current date (reserved/inhouse/completed).", Skip = "Backend does not have a Scheduler/BackgroundJob (or an API trigger) to auto-update booking status yet. Enable this test after implementing the scheduler."
+        )]
         public async Task IT_253_Scheduler_AutoSetStatus_ShouldMatchTestcase()
         {
             // Ý tưởng testcase theo sheet:
@@ -507,7 +505,7 @@ namespace ManagementHotel.IntegrationTests.Bookings
             await Task.CompletedTask;
         }
 
-        [Fact(DisplayName = "IT-254 | BR-BK-07 | Room becomes 'Đang ở/Occupied' when booking is 'Đang ở'")]
+        [Fact(DisplayName = "IT-254 - This testcase tests that when a booking is created as in-house ('Đang ở'), the room status becomes occupied/in-use.")]
         public async Task IT_254_RoomStatus_ShouldBecomeOccupied_WhenBookingDangO()
         {
             // Arrange

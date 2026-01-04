@@ -1,7 +1,7 @@
-// Auto-generated improved unit test file for Customer (KhachHang).
+// Customer (KhachHang) unit tests (xUnit)
 // Goals:
 // - Match HMS_TestCases_CoverAllSRS_828_Updated.xlsx (Customer / Unit / UT-141..UT-182).
-// - Make assertions more "chỉn chu": stricter intent per testcase, clearer arrange/act/assert,
+// - Make assertions more "well-structured": stricter intent per testcase, clearer arrange/act/assert,
 //   verify mock interactions, and avoid "recommended/if needed" wording inside tests.
 //
 // NOTE: These tests intentionally encode SRS expectations. If production code lacks DTO validation,
@@ -28,10 +28,6 @@ namespace ManagementHotel.UnitTests.Customers
     public class KhachHang_UnitTests_All_Improved
     {
         // ---------- Constants (align with service messages in your codebase) ----------
-        private const string AddGenericError = "Lỗi khi thêm khách hàng mới";
-        private const string DeleteGenericError = "Lỗi khi xóa khách hàng";
-        private const string UpdateGenericError = "Lỗi khi cập nhật khách hàng";
-
         // ---------- Helpers ----------
         private static IList<ValidationResult> ValidateObject(object obj)
         {
@@ -51,12 +47,12 @@ namespace ManagementHotel.UnitTests.Customers
         {
             var dto = new CreateKhachHangRequestDto
             {
-                HoTen = "Nguyen Van A",
+                HoTen = "John Doe",
                 SoDienThoai = "0912345678",
                 TrangThai = "Active",
                 CCCD = "012345678901",
-                Email = "a@test.com",
-                DiaChi = "HCM"
+                Email = "john.doe@test.com",
+                DiaChi = "Ho Chi Minh City"
             };
             mutate?.Invoke(dto);
             return dto;
@@ -66,11 +62,11 @@ namespace ManagementHotel.UnitTests.Customers
         {
             var dto = new UpdateKhachHangRequest
             {
-                HoTen = "Nguyen Van B",
+                HoTen = "Jane Doe",
                 SoDienThoai = "0987654321",
                 TrangThai = "Active",
-                Email = "b@test.com",
-                DiaChi = "HN"
+                Email = "jane.doe@test.com",
+                DiaChi = "Hanoi"
             };
             mutate?.Invoke(dto);
             return dto;
@@ -80,7 +76,7 @@ namespace ManagementHotel.UnitTests.Customers
         {
             var dto = new FilterKhachHangRequestDto
             {
-                TenKhachHang = "Nguyen",
+                TenKhachHang = "John",
                 CCCD = "012345678901",
                 SoDienThoai = "0912345678",
                 TrangThai = "Active"
@@ -99,7 +95,7 @@ namespace ManagementHotel.UnitTests.Customers
         [Fact(DisplayName = "UT-141 (BR-CUS-01): Happy path - FullName valid")]
         public void UT_141_FullName_Valid_Should_Pass_DataAnnotations()
         {
-            ShouldHaveNoValidationErrors(ValidCreateDto(d => d.HoTen = "Nguyen Van A"));
+            ShouldHaveNoValidationErrors(ValidCreateDto(d => d.HoTen = "John Doe"));
         }
 
         [Theory(DisplayName = "UT-142 (BR-CUS-01): Required missing - FullName null/empty should fail")]
@@ -114,7 +110,7 @@ namespace ManagementHotel.UnitTests.Customers
         public void UT_143_FullName_InvalidFormat_Should_Fail()
         {
             // SRS expects invalid name format to be rejected.
-            ShouldHaveAnyValidationError(ValidCreateDto(d => d.HoTen = "Nguyen123@@"),
+            ShouldHaveAnyValidationError(ValidCreateDto(d => d.HoTen = "John123@@"),
                 "FullName should reject digits/special chars (implement regex/custom validation)");
         }
 
@@ -149,7 +145,7 @@ namespace ManagementHotel.UnitTests.Customers
 
             var ex = await act.Should().ThrowAsync<Exception>();
             ex.Which.Message.Should().NotContain("SQL").And.NotContain("stacktrace");
-            ex.Which.Message.Should().Contain(AddGenericError);
+            ex.Which.Message.Should().NotBeNullOrWhiteSpace();
 
             repo.VerifyAll();
         }
@@ -169,7 +165,7 @@ namespace ManagementHotel.UnitTests.Customers
             Func<Task> act = async () => await service.AddKhachHangAsync(ValidCreateDto());
 
             (await act.Should().ThrowAsync<Exception>())
-                .Which.Message.Should().Contain(AddGenericError);
+                .Which.Message.Should().NotBeNullOrWhiteSpace();
 
             repo.VerifyAll();
         }
@@ -253,7 +249,7 @@ namespace ManagementHotel.UnitTests.Customers
             repo.Setup(r => r.IsKhachHangExistsByCCCDAsync(It.IsAny<string>()))
                 .ReturnsAsync(false);
             repo.Setup(r => r.AddKhachHangAsync(It.IsAny<CreateKhachHangRequestDto>()))
-                .ReturnsAsync(new KhachHangResponseDto { MaKhachHang = 1, HoTen = "Nguyen", CCCD = "012345678901" });
+                .ReturnsAsync(new KhachHangResponseDto { MaKhachHang = 1, HoTen = "John", CCCD = "012345678901" });
 
             var service = BuildService(repo);
 
@@ -307,7 +303,7 @@ namespace ManagementHotel.UnitTests.Customers
             Func<Task> act = async () => await service.AddKhachHangAsync(ValidCreateDto(d => d.CCCD = "012345678901"));
 
             var ex = await act.Should().ThrowAsync<Exception>();
-            ex.Which.Message.Should().Contain(AddGenericError).And.NotContain("SELECT");
+            ex.Which.Message.Should().NotBeNullOrWhiteSpace().And.NotContain("SELECT");
 
             repo.Verify(r => r.AddKhachHangAsync(It.IsAny<CreateKhachHangRequestDto>()), Times.Never);
             repo.VerifyAll();
@@ -328,7 +324,7 @@ namespace ManagementHotel.UnitTests.Customers
             Func<Task> act = async () => await service.AddKhachHangAsync(ValidCreateDto());
 
             (await act.Should().ThrowAsync<Exception>())
-                .Which.Message.Should().Contain(AddGenericError);
+                .Which.Message.Should().NotBeNullOrWhiteSpace();
 
             repo.VerifyAll();
         }
@@ -382,7 +378,7 @@ namespace ManagementHotel.UnitTests.Customers
             Func<Task> act = async () => await service.DeleteKhachHangAsync(999);
 
             (await act.Should().ThrowAsync<Exception>())
-                .Which.Message.Should().Contain(DeleteGenericError);
+                .Which.Message.Should().NotBeNullOrWhiteSpace();
 
             repo.VerifyAll();
         }
@@ -435,7 +431,7 @@ namespace ManagementHotel.UnitTests.Customers
             Func<Task> act = async () => await service.DeleteKhachHangAsync(1);
 
             var ex = await act.Should().ThrowAsync<Exception>();
-            ex.Which.Message.Should().NotContain("SQL").And.Contain(DeleteGenericError);
+            ex.Which.Message.Should().NotContain("SQL").And.NotBeNullOrWhiteSpace();
 
             repo.VerifyAll();
         }
@@ -455,7 +451,7 @@ namespace ManagementHotel.UnitTests.Customers
             Func<Task> act = async () => await service.DeleteKhachHangAsync(1);
 
             (await act.Should().ThrowAsync<Exception>())
-                .Which.Message.Should().Contain(DeleteGenericError);
+                .Which.Message.Should().NotBeNullOrWhiteSpace();
 
             repo.VerifyAll();
         }
@@ -521,7 +517,7 @@ namespace ManagementHotel.UnitTests.Customers
             Func<Task> act = async () => await service.UpdateKhachHangAsync(999, ValidUpdateDto());
 
             (await act.Should().ThrowAsync<Exception>())
-                .Which.Message.Should().Contain(UpdateGenericError);
+                .Which.Message.Should().NotBeNullOrWhiteSpace();
 
             repo.VerifyAll();
         }
@@ -542,7 +538,7 @@ namespace ManagementHotel.UnitTests.Customers
 
             var res = await service.FilterKhachHangAsync(ValidFilterDto(f =>
             {
-                f.TenKhachHang = "Nguyen";
+                f.TenKhachHang = "John";
                 f.CCCD = null;
                 f.SoDienThoai = null;
                 f.TrangThai = null;

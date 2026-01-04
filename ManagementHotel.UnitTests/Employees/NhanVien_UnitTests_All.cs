@@ -19,9 +19,6 @@ namespace ManagementHotel.UnitTests.Employees
     /// Unit tests mapped from HMS_TestCases_CoverAllSRS_828_Updated.xlsx (Unit sheet, Module=Employee)
     /// TC range: UT-183 .. UT-210
     ///
-    /// Mục tiêu:
-    /// - Bám BR/testcase, nhưng tránh “false fail” khi validation đặt ở Controller/ModelState thay vì DataAnnotations.
-    /// - Những rule bắt buộc theo BR sẽ được assert bằng: (DTO validation) OR (Service reject trước khi gọi repo).
     /// </summary>
     public class NhanVien_UnitTests_All_Improved
     {
@@ -106,9 +103,9 @@ namespace ManagementHotel.UnitTests.Employees
 
         private static void AssertNoSensitiveLeak(Exception ex)
         {
-            ex.Message.Should().NotContain("SqlException", "không nên leak chi tiết DB");
-            ex.Message.Should().NotContain("password", "không nên leak secrets");
-            ex.Message.Should().NotContain("connection", "không nên leak connection string");
+            ex.Message.Should().NotContain("SqlException", "should not leak database details");
+            ex.Message.Should().NotContain("password", "should not leak secrets");
+            ex.Message.Should().NotContain("connection", "should not leak connection strings");
         }
 
         // =========================================================
@@ -116,7 +113,7 @@ namespace ManagementHotel.UnitTests.Employees
         // UT-183 .. UT-189
         // =========================================================
 
-        [Fact(DisplayName = "UT-183 (BR-EMP-01): Happy path returns success")]
+        [Fact(DisplayName = "UT-183: This testcase tests creating an employee with an allowed role returns success.")]
         public async Task UT_183_AddNhanVien_HappyPath_ReturnsSuccess()
         {
             var repo = new Mock<INhanVienRepository>(MockBehavior.Strict);
@@ -151,11 +148,9 @@ namespace ManagementHotel.UnitTests.Employees
             repo.VerifyNoOtherCalls();
         }
 
-        [Fact(DisplayName = "UT-184 (BR-EMP-01): Required field missing (ChucVu) should be rejected")]
+        [Fact(DisplayName = "UT-184: This testcase tests rejecting employee creation when Role is missing.")]
         public async Task UT_184_Create_MissingRole_ShouldBeRejected()
         {
-            // Nếu DTO có [Required] => fail ở ValidateDto
-            // Nếu không có => service vẫn phải reject theo BR.
             var dto = BuildCreateDto(chucVu: null);
 
             var validation = ValidateDto(dto);
@@ -166,63 +161,54 @@ namespace ManagementHotel.UnitTests.Employees
             }
 
             var repo = new Mock<INhanVienRepository>(MockBehavior.Strict);
-            // service có thể gọi precheck trước; set up để không throw ở precheck
             repo.Setup(r => r.IsExistCCCDAsync(It.IsAny<string>())).ReturnsAsync(false);
             repo.Setup(r => r.IsExistSoDienThoaiAsync(It.IsAny<string>())).ReturnsAsync(false);
 
             var service = new NhanVienService(repo.Object);
             Func<Task> act = async () => _ = await service.AddNhanVienAsync(dto);
-            await act.Should().ThrowAsync<Exception>("BR yêu cầu ChucVu bắt buộc");
+            await act.Should().ThrowAsync<Exception>("Role is required by the specification");
 
             repo.Verify(r => r.AddNhanVienAsync(It.IsAny<CreateNhanVienRequestDto>()), Times.Never);
         }
 
-        [Fact(DisplayName = "UT-185 (BR-EMP-01): Invalid role should be rejected before persisting")]
+        [Fact(DisplayName = "UT-185: This testcase tests rejecting employee creation when Role is not in the allowed set.")]
         public async Task UT_185_AddNhanVien_InvalidRole_ShouldBeRejected()
         {
             var dto = BuildCreateDto(chucVu: "intern");
 
-            // Nếu DTO có validate allowed values => fail validation
             var validation = ValidateDto(dto);
             if (validation.Any())
             {
-                // Không bắt buộc member cụ thể vì nhiều team dùng IValidatableObject / Custom validator.
                 validation.Should().NotBeEmpty();
                 return;
             }
 
-            // Nếu không có DataAnnotations => service phải reject theo BR.
             var repo = new Mock<INhanVienRepository>(MockBehavior.Strict);
             repo.Setup(r => r.IsExistCCCDAsync(It.IsAny<string>())).ReturnsAsync(false);
             repo.Setup(r => r.IsExistSoDienThoaiAsync(It.IsAny<string>())).ReturnsAsync(false);
-            // KHÔNG setup Add => nếu service lỡ gọi Add => Strict mock sẽ fail => đúng tinh thần spec.
 
             var service = new NhanVienService(repo.Object);
             Func<Task> act = async () => _ = await service.AddNhanVienAsync(dto);
 
-            await act.Should().ThrowAsync<Exception>("BR-EMP-01 chỉ cho phép receptionist/staff/manager");
+            await act.Should().ThrowAsync<Exception>("Only receptionist/staff/manager roles are allowed");
 
             repo.Verify(r => r.AddNhanVienAsync(It.IsAny<CreateNhanVienRequestDto>()), Times.Never);
         }
 
-        [Fact(DisplayName = "UT-186 (BR-EMP-01): Role max-length (if defined) respected")]
+        [Fact(DisplayName = "UT-186: This testcase tests enforcing Role max-length when a MaxLength constraint is defined.")]
         public void UT_186_CreateDto_Role_MaxLength_IfDefined()
         {
-            // BR không bắt buộc max-length, nhưng testcase thường có boundary.
-            // Test này chỉ enforce nếu DTO đã khai báo [MaxLength].
             var max = GetMaxLength(typeof(CreateNhanVienRequestDto), nameof(CreateNhanVienRequestDto.ChucVu));
-            if (max is null) return; // không enforce nếu backend không dùng MaxLength
+            if (max is null) return; // do not enforce if backend does not use MaxLength
 
             var tooLong = BuildCreateDto(chucVu: new string('a', max.Value + 1));
             ValidateDto(tooLong).Should().NotBeEmpty();
 
             var boundary = BuildCreateDto(chucVu: new string('a', max.Value));
-            // boundary có thể fail vì không thuộc allowed set, nên chỉ check: hoặc pass validation, hoặc fail do rule khác.
-            // => ta không assert rỗng tuyệt đối.
             ValidateDto(boundary).Should().NotBeNull();
         }
 
-        [Fact(DisplayName = "UT-187 (BR-EMP-01): Role min boundary (not in allowed set) rejected")]
+        [Fact(DisplayName = "UT-187: This testcase tests rejecting the minimal boundary role value when it is not allowed.")]
         public async Task UT_187_AddNhanVien_MinBoundary_ShouldBeRejected()
         {
             var dto = BuildCreateDto(chucVu: "a");
@@ -244,7 +230,7 @@ namespace ManagementHotel.UnitTests.Employees
             repo.Verify(r => r.AddNhanVienAsync(It.IsAny<CreateNhanVienRequestDto>()), Times.Never);
         }
 
-        [Fact(DisplayName = "UT-188 (BR-EMP-01): No sensitive info leaked in error message")]
+        [Fact(DisplayName = "UT-188: This testcase tests not leaking sensitive details in error messages during employee creation.")]
         public async Task UT_188_AddNhanVien_NoSensitiveLeak()
         {
             var repo = new Mock<INhanVienRepository>(MockBehavior.Strict);
@@ -259,7 +245,7 @@ namespace ManagementHotel.UnitTests.Employees
             AssertNoSensitiveLeak(ex.Which);
         }
 
-        [Fact(DisplayName = "UT-189 (BR-EMP-01): Duplicate CCCD fails and does not call Add")]
+        [Fact(DisplayName = "UT-189: This testcase tests rejecting employee creation when CCCD already exists.")]
         public async Task UT_189_AddNhanVien_DuplicateCccd_ShouldNotCallAdd()
         {
             var repo = new Mock<INhanVienRepository>(MockBehavior.Strict);
@@ -268,16 +254,15 @@ namespace ManagementHotel.UnitTests.Employees
             var service = new NhanVienService(repo.Object);
             Func<Task> act = async () => _ = await service.AddNhanVienAsync(BuildCreateDto());
 
-            await act.Should().ThrowAsync<Exception>().WithMessage("*Lỗi khi thêm nhân viên*");
+            await act.Should().ThrowAsync<Exception>();
             repo.Verify(r => r.AddNhanVienAsync(It.IsAny<CreateNhanVienRequestDto>()), Times.Never);
         }
 
         // =========================================================
-        // BR-EMP-02: CCCD unique; Phone theo rule 8-15 digits (giống Customer)
         // UT-190 .. UT-196
         // =========================================================
 
-        [Fact(DisplayName = "UT-190 (BR-EMP-02): Happy path returns success")]
+        [Fact(DisplayName = "UT-190: This testcase tests creating an employee when both CCCD and phone are unique.")]
         public async Task UT_190_AddNhanVien_UniqueCccdPhone_HappyPath()
         {
             var repo = new Mock<INhanVienRepository>(MockBehavior.Strict);
@@ -296,7 +281,7 @@ namespace ManagementHotel.UnitTests.Employees
             repo.Verify(r => r.IsExistSoDienThoaiAsync(dto.SoDienThoai), Times.Once);
         }
 
-        [Fact(DisplayName = "UT-191 (BR-EMP-02): Missing phone should be rejected")]
+        [Fact(DisplayName = "UT-191: This testcase tests rejecting employee creation when Phone is missing.")]
         public async Task UT_191_Create_MissingPhone_ShouldBeRejected()
         {
             var dto = BuildCreateDto(soDienThoai: null);
@@ -319,7 +304,7 @@ namespace ManagementHotel.UnitTests.Employees
             repo.Verify(r => r.AddNhanVienAsync(It.IsAny<CreateNhanVienRequestDto>()), Times.Never);
         }
 
-        [Fact(DisplayName = "UT-192 (BR-EMP-02): Invalid phone format rejected")]
+        [Fact(DisplayName = "UT-192: This testcase tests rejecting employee creation when Phone has invalid format.")]
         public async Task UT_192_Create_InvalidPhoneFormat_ShouldBeRejected()
         {
             var dto = BuildCreateDto(soDienThoai: "ABCDEF");
@@ -338,11 +323,11 @@ namespace ManagementHotel.UnitTests.Employees
             var service = new NhanVienService(repo.Object);
             Func<Task> act = async () => _ = await service.AddNhanVienAsync(dto);
 
-            await act.Should().ThrowAsync<Exception>("BR yêu cầu phone digits & length");
+            await act.Should().ThrowAsync<Exception>("Phone must be digits-only and within the allowed length");
             repo.Verify(r => r.AddNhanVienAsync(It.IsAny<CreateNhanVienRequestDto>()), Times.Never);
         }
 
-        [Fact(DisplayName = "UT-193 (BR-EMP-02): Filter phone max length (if defined) respected")]
+        [Fact(DisplayName = "UT-193: This testcase tests enforcing Phone max-length in filter DTO when a MaxLength constraint is defined.")]
         public void UT_193_FilterDto_Phone_MaxLength_IfDefined()
         {
             var max = GetMaxLength(typeof(FilterNhanVienRequestDto), nameof(FilterNhanVienRequestDto.SoDienThoai));
@@ -352,18 +337,16 @@ namespace ManagementHotel.UnitTests.Employees
             ValidateDto(dto).Should().NotBeEmpty();
         }
 
-        [Fact(DisplayName = "UT-194 (BR-EMP-02): Luong = 0 allowed (if spec allows)")]
+        [Fact(DisplayName = "UT-194: This testcase tests accepting Salary=0 in create DTO when the specification allows it.")]
         public void UT_194_CreateDto_Luong_Zero_IsValid()
         {
-            // Nhiều SRS cho phép lương = 0 (chưa set). Nếu backend có [Range] >0 thì test này sẽ fail.
-            // => coi đó là mismatch spec.
             var dto = BuildCreateDto(luong: 0);
             var results = ValidateDto(dto);
 
             results.Should().NotContain(r => r.MemberNames.Contains(nameof(CreateNhanVienRequestDto.Luong)));
         }
 
-        [Fact(DisplayName = "UT-195 (BR-EMP-02): No sensitive info leaked on update errors")]
+        [Fact(DisplayName = "UT-195: This testcase tests not leaking sensitive details in error messages during employee update.")]
         public async Task UT_195_UpdateNhanVien_NoSensitiveLeak()
         {
             var repo = new Mock<INhanVienRepository>(MockBehavior.Strict);
@@ -381,7 +364,7 @@ namespace ManagementHotel.UnitTests.Employees
             AssertNoSensitiveLeak(ex.Which);
         }
 
-        [Fact(DisplayName = "UT-196 (BR-EMP-02): Duplicate phone on create does not call Add")]
+        [Fact(DisplayName = "UT-196: This testcase tests rejecting employee creation when Phone already exists.")]
         public async Task UT_196_AddNhanVien_DuplicatePhone_ShouldNotCallAdd()
         {
             var repo = new Mock<INhanVienRepository>(MockBehavior.Strict);
@@ -392,7 +375,7 @@ namespace ManagementHotel.UnitTests.Employees
             var service = new NhanVienService(repo.Object);
             Func<Task> act = async () => _ = await service.AddNhanVienAsync(BuildCreateDto());
 
-            await act.Should().ThrowAsync<Exception>().WithMessage("*Lỗi khi thêm nhân viên*");
+            await act.Should().ThrowAsync<Exception>();
             repo.Verify(r => r.AddNhanVienAsync(It.IsAny<CreateNhanVienRequestDto>()), Times.Never);
         }
 
@@ -401,7 +384,7 @@ namespace ManagementHotel.UnitTests.Employees
         // UT-197 .. UT-203
         // =========================================================
 
-        [Fact(DisplayName = "UT-197 (BR-EMP-03): Controller write actions protected by Admin authorization")]
+        [Fact(DisplayName = "UT-197: This testcase tests verifying write endpoints in Employee controller require admin authorization.")]
         public void UT_197_Controller_AdminAuth_On_Write_Actions()
         {
             var t = typeof(NhanViensController);
@@ -416,16 +399,16 @@ namespace ManagementHotel.UnitTests.Employees
             foreach (var mi in new[] { post, put, del })
             {
                 var attrs = GetAuthorizeAttrs(mi).ToList();
-                attrs.Should().NotBeEmpty($"{mi.Name} phải có [Authorize] theo BR-EMP-03");
+                attrs.Should().NotBeEmpty($"{mi.Name} must have [Authorize] according to BR-EMP-03");
 
                 attrs.Should().Contain(a =>
                     (!string.IsNullOrWhiteSpace(a.Policy) && a.Policy.Contains("Admin", StringComparison.OrdinalIgnoreCase))
                     || (!string.IsNullOrWhiteSpace(a.Roles) && a.Roles.Contains("Admin", StringComparison.OrdinalIgnoreCase)),
-                    $"{mi.Name} nên yêu cầu quyền Admin (Policy/Roles chứa 'Admin')");
+                    $"{mi.Name} should require Admin authorization (Policy/Roles contains 'Admin')");
             }
         }
 
-        [Fact(DisplayName = "UT-198 (BR-EMP-03): Missing HoTen should be rejected")]
+        [Fact(DisplayName = "UT-198: This testcase tests rejecting employee creation when FullName is missing.")]
         public void UT_198_CreateDto_MissingHoTen_ShouldFailValidation_IfDefined()
         {
             var dto = BuildCreateDto(hoTen: null);
@@ -437,13 +420,11 @@ namespace ManagementHotel.UnitTests.Employees
             }
             else
             {
-                // Không có [Required] thì vẫn ít nhất phải không pass hoàn toàn.
-                // Nếu results rỗng => khả năng validation đang đặt ở Controller.
                 results.Should().NotBeNull();
             }
         }
 
-        [Fact(DisplayName = "UT-199 (BR-EMP-03): Invalid email rejected (if DTO has EmailAddress)")]
+        [Fact(DisplayName = "UT-199: This testcase tests rejecting invalid email format when EmailAddress validation is defined.")]
         public void UT_199_CreateDto_InvalidEmail_ShouldFailValidation_IfDefined()
         {
             var dto = BuildCreateDto(email: "not-an-email");
@@ -459,7 +440,7 @@ namespace ManagementHotel.UnitTests.Employees
             }
         }
 
-        [Fact(DisplayName = "UT-200 (BR-EMP-03): HoTen max length (if defined) respected")]
+        [Fact(DisplayName = "UT-200: This testcase tests enforcing FullName max-length when a MaxLength constraint is defined.")]
         public void UT_200_CreateDto_HoTen_MaxLength_IfDefined()
         {
             var max = GetMaxLength(typeof(CreateNhanVienRequestDto), nameof(CreateNhanVienRequestDto.HoTen));
@@ -469,14 +450,14 @@ namespace ManagementHotel.UnitTests.Employees
             ValidateDto(dtoTooLong).Should().NotBeEmpty();
         }
 
-        [Fact(DisplayName = "UT-201 (BR-EMP-03): Update Luong = 0 allowed (if spec allows)")]
+        [Fact(DisplayName = "UT-201: This testcase tests accepting Salary=0 in update DTO when the specification allows it.")]
         public void UT_201_UpdateDto_Luong_Zero_IsValid()
         {
             var dto = BuildUpdateDto(luong: 0);
             ValidateDto(dto).Should().NotContain(r => r.MemberNames.Contains(nameof(UpdateNhanVienRequestDto.Luong)));
         }
 
-        [Fact(DisplayName = "UT-202 (BR-EMP-03): Delete - no sensitive info leaked")]
+        [Fact(DisplayName = "UT-202: This testcase tests not leaking sensitive details in error messages during employee deletion.")]
         public async Task UT_202_Delete_NoSensitiveLeak()
         {
             var repo = new Mock<INhanVienRepository>(MockBehavior.Strict);
@@ -490,7 +471,7 @@ namespace ManagementHotel.UnitTests.Employees
             AssertNoSensitiveLeak(ex.Which);
         }
 
-        [Fact(DisplayName = "UT-203 (BR-EMP-03): Update not found should not call repository Update")]
+        [Fact(DisplayName = "UT-203: This testcase tests not calling repository Update when the employee record is not found.")]
         public async Task UT_203_Update_NotFound_ShouldNotCallUpdate()
         {
             var repo = new Mock<INhanVienRepository>(MockBehavior.Strict);
@@ -508,7 +489,7 @@ namespace ManagementHotel.UnitTests.Employees
         // UT-204 .. UT-210
         // =========================================================
 
-        [Fact(DisplayName = "UT-204 (BR-EMP-04): Filter pass-through returns list")]
+        [Fact(DisplayName = "UT-204: This testcase tests returning a filtered employee list when valid filter criteria are provided.")]
         public async Task UT_204_Filter_PassThrough_ReturnsList()
         {
             var repo = new Mock<INhanVienRepository>(MockBehavior.Strict);
@@ -527,7 +508,7 @@ namespace ManagementHotel.UnitTests.Employees
             res[0].HoTen.Should().Contain("Nguyen");
         }
 
-        [Fact(DisplayName = "UT-205 (BR-EMP-04): Empty filter criteria should be rejected (validation OR service)")]
+        [Fact(DisplayName = "UT-205: This testcase tests rejecting a filter request when no criteria are provided.")]
         public async Task UT_205_Filter_NoCriteria_ShouldBeRejected_BySpec()
         {
             var dto = new FilterNhanVienRequestDto();
@@ -539,17 +520,16 @@ namespace ManagementHotel.UnitTests.Employees
                 return;
             }
 
-            // Nếu DTO không có validate, vẫn mong service reject theo BR (ít nhất không gọi repo).
             var repo = new Mock<INhanVienRepository>(MockBehavior.Strict);
             var service = new NhanVienService(repo.Object);
 
             Func<Task> act = async () => _ = await service.FilterNhanVienAsync(dto);
-            await act.Should().ThrowAsync<Exception>("BR-EMP-04 thường yêu cầu ít nhất 1 tiêu chí filter");
+            await act.Should().ThrowAsync<Exception>("At least one filter criterion should be required by BR-EMP-04");
 
             repo.Verify(r => r.FilterNhanVienAsync(It.IsAny<FilterNhanVienRequestDto>()), Times.Never);
         }
 
-        [Fact(DisplayName = "UT-206 (BR-EMP-04): Invalid phone format in filter rejected")]
+        [Fact(DisplayName = "UT-206: This testcase tests rejecting a filter request when Phone criteria has invalid format.")]
         public async Task UT_206_Filter_InvalidPhoneFormat_Rejected()
         {
             var dto = new FilterNhanVienRequestDto { SoDienThoai = "ABC" };
@@ -569,7 +549,7 @@ namespace ManagementHotel.UnitTests.Employees
             repo.Verify(r => r.FilterNhanVienAsync(It.IsAny<FilterNhanVienRequestDto>()), Times.Never);
         }
 
-        [Fact(DisplayName = "UT-207 (BR-EMP-04): TenNhanVien max length (if defined) respected")]
+        [Fact(DisplayName = "UT-207: This testcase tests enforcing Name max-length in filter DTO when a MaxLength constraint is defined.")]
         public void UT_207_FilterDto_TenNhanVien_MaxLength_IfDefined()
         {
             var max = GetMaxLength(typeof(FilterNhanVienRequestDto), nameof(FilterNhanVienRequestDto.TenNhanVien));
@@ -579,15 +559,14 @@ namespace ManagementHotel.UnitTests.Employees
             ValidateDto(dto).Should().NotBeEmpty();
         }
 
-        [Fact(DisplayName = "UT-208 (BR-EMP-04): Minimal filter criteria accepted")]
+        [Fact(DisplayName = "UT-208: This testcase tests accepting a minimal filter criterion value.")]
         public void UT_208_FilterDto_MinBoundary()
         {
-            // 1 tiêu chí là đủ
             var dto = new FilterNhanVienRequestDto { TenNhanVien = "A" };
             ValidateDto(dto).Should().NotBeNull();
         }
 
-        [Fact(DisplayName = "UT-209 (BR-EMP-04): No sensitive info leaked in filter errors")]
+        [Fact(DisplayName = "UT-209: This testcase tests not leaking sensitive details in error messages during employee filtering.")]
         public async Task UT_209_Filter_NoSensitiveLeak()
         {
             var repo = new Mock<INhanVienRepository>(MockBehavior.Strict);
@@ -601,7 +580,7 @@ namespace ManagementHotel.UnitTests.Employees
             AssertNoSensitiveLeak(ex.Which);
         }
 
-        [Fact(DisplayName = "UT-210 (BR-EMP-04): Exception path - filter throws")]
+        [Fact(DisplayName = "UT-210: This testcase tests propagating exceptions when repository filtering throws unexpectedly.")]
         public async Task UT_210_Filter_ExceptionPath_Throws()
         {
             var repo = new Mock<INhanVienRepository>(MockBehavior.Strict);

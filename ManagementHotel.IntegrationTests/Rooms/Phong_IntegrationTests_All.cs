@@ -28,12 +28,12 @@ public class Phong_IntegrationTests_All : IClassFixture<ApiFactory>
 
     private const bool StrictRequirements = true;
 
-    // returns false = bypass (coi như skip mềm), true = tiếp tục test
+    // returns false = bypass (soft skip), true = continue and enforce assertions
     private static bool RequireOrReturn(bool condition, string message)
     {
         if (condition) return true;
         if (StrictRequirements) throw new Xunit.Sdk.XunitException(message);
-        return false; // non-strict: không fail build
+        return false; // non-strict mode: do not fail the build
     }
 
 
@@ -101,12 +101,12 @@ public class Phong_IntegrationTests_All : IClassFixture<ApiFactory>
 
         var floorProp = FindFloorProp();
         RequireOrReturn(floorProp is not null,
-            "BR-R-08 yêu cầu filter theo floor/tầng nhưng entity Phong không có field Tang/Floor/SoTang.");
+            "BR-R-08 requires filtering by floor, but the Phong entity has no Tang/Floor/SoTang field.");
 
         if (floorProp!.PropertyType == typeof(int) || floorProp.PropertyType == typeof(int?))
             floorProp.SetValue(p, floorValue);
         else
-            RequireOrReturn(false, $"Floor property '{floorProp.Name}' có type {floorProp.PropertyType.Name} không support int.");
+            RequireOrReturn(false, $"Floor property '{floorProp.Name}' has unsupported type {floorProp.PropertyType.Name}; expected int or nullable int.");
 
         db.phongs.Add(p);
         await db.SaveChangesAsync();
@@ -225,7 +225,7 @@ public class Phong_IntegrationTests_All : IClassFixture<ApiFactory>
         var client = AuthedClient();
         var resp = await client.GetAsync("/api/Phongs/-1");
 
-        // Nếu bạn muốn strict 400 đúng spec, đổi lại .Be(BadRequest)
+        // If you want strict 400 per spec, change the assertion to .Be(BadRequest)
         resp.StatusCode.Should().BeOneOf(HttpStatusCode.BadRequest, HttpStatusCode.NotFound);
     }
 
@@ -773,6 +773,6 @@ public class Phong_IntegrationTests_All : IClassFixture<ApiFactory>
                 return; // PASS
         }
 
-        throw new XunitException("Không tìm được query param floor hoạt động (đã thử Tang/Floor/SoTang). Hoặc filter floor chưa implement đúng.");
+        throw new XunitException("Could not find a working floor query parameter (tried Tang/Floor/SoTang). The floor filter may be missing or implemented incorrectly.");
     }
 }

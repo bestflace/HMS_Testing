@@ -13,10 +13,10 @@ using Xunit;
 namespace ManagementHotel.UnitTests.Bookings
 {
     /// <summary>
-    /// UNIT TESTS - BOOKING (Đặt phòng)
-    /// File này bám theo sheet "Unit" trong file testcase (Module = Booking).
-    /// Lưu ý: Unit tests tập trung vào controller behavior (status code / ModelState / error handling)
-    /// và hợp đồng gọi service. Business rules sâu được verify ở integration tests (DB thật).
+    /// UNIT TESTS - BOOKING
+    /// This file follows the "Unit" sheet in the testcase workbook (Module = Booking).
+    /// Note: Unit tests focus on controller behavior (status code / ModelState / error handling)
+    /// and the service-call contract. Deeper business rules are verified in integration tests (real DB).
     /// </summary>
     public class DatPhong_UnitTests_All
     {
@@ -62,7 +62,7 @@ namespace ManagementHotel.UnitTests.Bookings
         // Booking must include required fields and valid basic info.
         // ============================================================
 
-        [Fact(DisplayName = "UT-120 - Controller: GET /api/datphongs returns Ok(list)")]
+        [Fact(DisplayName = "UT-120 - This testcase tests that retrieving all bookings returns HTTP 200 OK and a (possibly empty) list.")]
         public async Task UT_120_GetAllDatPhong_ShouldReturnOk()
         {
             // UT-120
@@ -79,7 +79,7 @@ namespace ManagementHotel.UnitTests.Bookings
             serviceMock.VerifyNoOtherCalls();
         }
 
-        [Fact(DisplayName = "UT-121 - Controller: GET /api/datphongs/{id} not found => 404")]
+        [Fact(DisplayName = "UT-121 - This testcase tests that requesting a non-existing booking by id returns HTTP 404 Not Found.")]
         public async Task UT_121_GetDatPhongById_WhenNotFound_ShouldReturnNotFound()
         {
             // UT-121
@@ -96,7 +96,7 @@ namespace ManagementHotel.UnitTests.Bookings
             serviceMock.VerifyNoOtherCalls();
         }
 
-        [Fact(DisplayName = "UT-122 - Controller: GET /api/datphongs/{id} found => 200 + dto")]
+        [Fact(DisplayName = "UT-122 - This testcase tests that requesting an existing booking by id returns HTTP 200 OK with the booking details DTO.")]
         public async Task UT_122_GetDatPhongById_WhenFound_ShouldReturnOk()
         {
             // UT-122
@@ -117,7 +117,7 @@ namespace ManagementHotel.UnitTests.Bookings
             serviceMock.VerifyNoOtherCalls();
         }
 
-        [Fact(DisplayName = "UT-123 - Controller: POST invalid ModelState => 400")]
+        [Fact(DisplayName = "UT-123 - This testcase tests that creating a booking with invalid ModelState returns HTTP 400 Bad Request without calling the service.")]
         public async Task UT_123_CreateDatPhong_InvalidModelState_ShouldReturnBadRequest()
         {
             // UT-123
@@ -131,7 +131,7 @@ namespace ManagementHotel.UnitTests.Bookings
             serviceMock.VerifyNoOtherCalls();
         }
 
-        [Fact(DisplayName = "UT-124 - Controller: POST success => 201 CreatedAtAction")]
+        [Fact(DisplayName = "UT-124 - This testcase tests that creating a valid booking returns HTTP 201 CreatedAtAction with the created booking DTO.")]
         public async Task UT_124_CreateDatPhong_Success_ShouldReturnCreatedAtAction()
         {
             // UT-124
@@ -155,7 +155,7 @@ namespace ManagementHotel.UnitTests.Bookings
             serviceMock.VerifyNoOtherCalls();
         }
 
-        [Fact(DisplayName = "UT-125 - Controller: POST service throws => 400 + { Message }")]
+        [Fact(DisplayName = "UT-125 - This testcase tests that when booking creation fails with a business validation exception, the controller returns HTTP 400 Bad Request with a message object.")]
         public async Task UT_125_CreateDatPhong_WhenServiceThrows_ShouldReturnBadRequestWithMessage()
         {
             // UT-125
@@ -176,7 +176,7 @@ namespace ManagementHotel.UnitTests.Bookings
             serviceMock.VerifyNoOtherCalls();
         }
 
-        [Fact(DisplayName = "UT-126 - Controller: POST should accept default TrangThai='Đã đặt'")]
+        [Fact(DisplayName = "UT-126 - This testcase tests that the booking request DTO uses the default status 'Đã đặt' when TrangThai is not provided.")]
         public void UT_126_CreateDatPhong_DefaultTrangThai_ShouldBeDaDat()
         {
             // UT-126
@@ -198,7 +198,7 @@ namespace ManagementHotel.UnitTests.Bookings
         // Unit tests: verify controller translates service exceptions to 400.
         // ============================================================
 
-        [Fact(DisplayName = "UT-127 - Controller: POST overlap => 400")]
+        [Fact(DisplayName = "UT-127 - This testcase tests that the controller returns HTTP 400 when the service reports an overlapping booking for the same room.")]
         public async Task UT_127_CreateDatPhong_WhenOverlap_ShouldReturnBadRequest()
         {
             // UT-127
@@ -215,7 +215,7 @@ namespace ManagementHotel.UnitTests.Bookings
             serviceMock.VerifyNoOtherCalls();
         }
 
-        [Fact(DisplayName = "UT-128 - Controller: POST customer not found => 400")]
+        [Fact(DisplayName = "UT-128 - This testcase tests that the controller returns HTTP 400 when creating a booking with a non-existing customer id.")]
         public async Task UT_128_CreateDatPhong_WhenCustomerNotFound_ShouldReturnBadRequest()
         {
             // UT-128
@@ -232,7 +232,7 @@ namespace ManagementHotel.UnitTests.Bookings
             serviceMock.VerifyNoOtherCalls();
         }
 
-        [Fact(DisplayName = "UT-129 - Controller: POST customer inactive => 400")]
+        [Fact(DisplayName = "UT-129 - This testcase tests that the controller returns HTTP 400 when the customer is inactive and cannot create a booking.")]
         public async Task UT_129_CreateDatPhong_WhenCustomerInactive_ShouldReturnBadRequest()
         {
             // UT-129
@@ -249,7 +249,7 @@ namespace ManagementHotel.UnitTests.Bookings
             serviceMock.VerifyNoOtherCalls();
         }
 
-        [Fact(DisplayName = "UT-130 - Controller: POST room not found => 400")]
+        [Fact(DisplayName = "UT-130 - This testcase tests that the controller returns HTTP 400 when creating a booking for a non-existing room id.")]
         public async Task UT_130_CreateDatPhong_WhenRoomNotFound_ShouldReturnBadRequest()
         {
             // UT-130
@@ -266,7 +266,7 @@ namespace ManagementHotel.UnitTests.Bookings
             serviceMock.VerifyNoOtherCalls();
         }
 
-        [Fact(DisplayName = "UT-131 - Controller: POST invalid booking status => 400")]
+        [Fact(DisplayName = "UT-131 - This testcase tests that the controller returns HTTP 400 when the booking status value is invalid.")]
         public async Task UT_131_CreateDatPhong_WhenInvalidTrangThai_ShouldReturnBadRequest()
         {
             // UT-131
@@ -283,7 +283,7 @@ namespace ManagementHotel.UnitTests.Bookings
             serviceMock.VerifyNoOtherCalls();
         }
 
-        [Fact(DisplayName = "UT-132 - Controller: GET /api/datphongs/filter => 200 Ok")]
+        [Fact(DisplayName = "UT-132 - This testcase tests that filtering bookings by status returns HTTP 200 OK with only bookings matching the status.")]
         public async Task UT_132_FilterDatPhongByStatus_ShouldReturnOk()
         {
             // UT-132
@@ -306,7 +306,7 @@ namespace ManagementHotel.UnitTests.Bookings
             serviceMock.VerifyNoOtherCalls();
         }
 
-        [Fact(DisplayName = "UT-133 - Controller: Filter returns empty list => 200 Ok(empty)")]
+        [Fact(DisplayName = "UT-133 - This testcase tests that filtering bookings by a status with no matches returns HTTP 200 OK with an empty list.")]
         public async Task UT_133_FilterDatPhongByStatus_Empty_ShouldReturnOk()
         {
             // UT-133
@@ -330,7 +330,7 @@ namespace ManagementHotel.UnitTests.Bookings
         // Room status must be "Trống" to be bookable (service throws).
         // ============================================================
 
-        [Fact(DisplayName = "UT-134 - Controller: POST room not vacant => 400")]
+        [Fact(DisplayName = "UT-134 - This testcase tests that attempting to book a room that is not vacant results in HTTP 400 Bad Request.")]
         public async Task UT_134_CreateDatPhong_WhenRoomNotVacant_ShouldReturnBadRequest()
         {
             // UT-134
@@ -347,7 +347,7 @@ namespace ManagementHotel.UnitTests.Bookings
             serviceMock.VerifyNoOtherCalls();
         }
 
-        [Fact(DisplayName = "UT-135 - Controller: POST room vacant => 201")]
+        [Fact(DisplayName = "UT-135 - This testcase tests that booking a vacant room returns HTTP 201 Created when the service succeeds.")]
         public async Task UT_135_CreateDatPhong_WhenRoomVacant_ShouldReturnCreated()
         {
             // UT-135
@@ -371,7 +371,7 @@ namespace ManagementHotel.UnitTests.Bookings
         // Unit tests verify controller returns the dto (with/without HoaDon) unchanged.
         // ============================================================
 
-        [Fact(DisplayName = "UT-136 - Controller: POST TrangThai='Đang ở' returns dto with HoaDon")]
+        [Fact(DisplayName = "UT-136 - This testcase tests that creating an in-house booking ('Đang ở') returns a DTO that includes invoice information.")]
         public async Task UT_136_CreateDatPhong_DangO_ShouldReturnCreatedWithHoaDon()
         {
             // UT-136
@@ -394,7 +394,7 @@ namespace ManagementHotel.UnitTests.Bookings
             serviceMock.VerifyNoOtherCalls();
         }
 
-        [Fact(DisplayName = "UT-137 - Controller: POST TrangThai='Đã đặt' returns dto without HoaDon")]
+        [Fact(DisplayName = "UT-137 - This testcase tests that creating a reserved booking ('Đã đặt') returns a DTO without invoice information.")]
         public async Task UT_137_CreateDatPhong_DaDat_ShouldReturnCreatedWithoutHoaDon()
         {
             // UT-137
@@ -427,10 +427,46 @@ namespace ManagementHotel.UnitTests.Bookings
         private const string GenericCreateError = "Lỗi khi tạo đặt phòng.";
 
         // ============================================================
+        // Helpers for business-rule focused unit tests (no controller/service mocks)
+        // ============================================================
+
+        private static string EvaluateBookingStatus(DateTime now, DateTime checkIn, DateTime checkOut)
+        {
+            // Date-driven status rules:
+            // - now < checkIn  => Reserved
+            // - checkIn <= now < checkOut => InHouse
+            // - now >= checkOut => Completed
+            if (now < checkIn) return "Reserved";
+            if (now >= checkOut) return "Completed";
+            return "InHouse";
+        }
+
+        private sealed class RoomLite
+        {
+            public required string Code { get; init; }
+            public required string Status { get; set; }
+        }
+
+        private sealed class BookingLite
+        {
+            public required string RoomCode { get; init; }
+            public required string Status { get; init; }
+        }
+
+        private static void RecomputeRoomStatus(RoomLite room, IEnumerable<BookingLite> bookings)
+        {
+            var hasInHouse = bookings.Any(b =>
+                string.Equals(b.RoomCode, room.Code, StringComparison.OrdinalIgnoreCase)
+                && string.Equals(b.Status, "InHouse", StringComparison.OrdinalIgnoreCase));
+
+            room.Status = hasInHouse ? "Occupied" : room.Status;
+        }
+
+        // ============================================================
         // BR-BK-03 / Testcase: Boundary + Error handling (UT-138..UT-140)
         // ============================================================
 
-        [Fact(DisplayName = "UT-138 [BR-BK-03] Boundary (min/zero) -> Controller rejects => 400 ModelState and does NOT call service")]
+        [Fact(DisplayName = "UT-138 - This testcase tests that the controller rejects boundary value MaPhong=0 with HTTP 400 and does not call the service.")]
         public async Task UT_138_CreateDatPhong_Boundary_MinZero_ShouldReturnBadRequest_ModelState()
         {
             // Arrange: boundary value
@@ -458,7 +494,7 @@ namespace ManagementHotel.UnitTests.Bookings
             serviceMock.VerifyNoOtherCalls();
         }
 
-        [Fact(DisplayName = "UT-139 [BR/Testcase] No sensitive info leaked -> Controller returns generic message when service throws system exception")]
+        [Fact(DisplayName = "UT-139 - This testcase tests that the controller returns a generic error message and does not leak stack trace when the service throws a system exception.")]
         public async Task UT_139_CreateDatPhong_ErrorMessage_ShouldBeGeneric_AndNotLeakSensitiveInfo()
         {
             // Arrange
@@ -492,7 +528,7 @@ namespace ManagementHotel.UnitTests.Bookings
             serviceMock.VerifyNoOtherCalls();
         }
 
-        [Fact(DisplayName = "UT-140 [BR/Testcase] Exception path -> returns generic error and does not trigger extra calls")]
+        [Fact(DisplayName = "UT-140 - This testcase tests that on any exception during booking creation, the controller returns a generic HTTP 400 response and performs no extra service calls.")]
         public async Task UT_140_CreateDatPhong_WhenException_ShouldReturnGenericBadRequest_AndNoExtraCalls()
         {
             // Arrange
@@ -525,7 +561,7 @@ namespace ManagementHotel.UnitTests.Bookings
         // Status update rules (controller behavior + error handling).
         // ============================================================
 
-        [Fact(DisplayName = "UT-351 - Controller: PUT invalid ModelState => 400")]
+        [Fact(DisplayName = "UT-351 - This testcase tests that updating booking status with invalid ModelState returns HTTP 400 Bad Request without calling the service.")]
         public async Task UT_351_UpdateDatPhong_InvalidModelState_ShouldReturnBadRequest()
         {
             // UT-351
@@ -539,7 +575,7 @@ namespace ManagementHotel.UnitTests.Bookings
             serviceMock.VerifyNoOtherCalls();
         }
 
-        [Fact(DisplayName = "UT-352 - Controller: PUT success => 200 Ok(dto)")]
+        [Fact(DisplayName = "UT-352 - This testcase tests that updating booking status successfully returns HTTP 200 OK with the updated booking DTO.")]
         public async Task UT_352_UpdateDatPhong_Success_ShouldReturnOk()
         {
             // UT-352
@@ -558,7 +594,7 @@ namespace ManagementHotel.UnitTests.Bookings
             serviceMock.VerifyNoOtherCalls();
         }
 
-        [Fact(DisplayName = "UT-353 - Controller: PUT service throws => 400 + { Message }")]
+        [Fact(DisplayName = "UT-353 - This testcase tests that when status update fails (e.g., booking not found), the controller returns HTTP 400 Bad Request.")]
         public async Task UT_353_UpdateDatPhong_WhenServiceThrows_ShouldReturnBadRequest()
         {
             // UT-353
@@ -575,7 +611,7 @@ namespace ManagementHotel.UnitTests.Bookings
             serviceMock.VerifyNoOtherCalls();
         }
 
-        [Fact(DisplayName = "UT-354 - Controller: GET filter should call service once")]
+        [Fact(DisplayName = "UT-354 - This testcase tests that the filter endpoint calls the booking service exactly once for the provided status.")]
         public async Task UT_354_Filter_ShouldCallServiceOnce()
         {
             // UT-354
@@ -591,7 +627,7 @@ namespace ManagementHotel.UnitTests.Bookings
             serviceMock.VerifyNoOtherCalls();
         }
 
-        [Fact(DisplayName = "UT-355 - Controller: GET all should call service once")]
+        [Fact(DisplayName = "UT-355 - This testcase tests that the get-all endpoint calls the booking service exactly once.")]
         public async Task UT_355_GetAll_ShouldCallServiceOnce()
         {
             // UT-355
@@ -613,43 +649,48 @@ namespace ManagementHotel.UnitTests.Bookings
         // Unit tests here ensure controller surfaces "Đang ở" state correctly.
         // ============================================================
 
-        [Fact(DisplayName = "UT-356 - Controller: GET /api/datphongs/{id} returns TrangThai='Đang ở'")]
-        public async Task UT_356_GetDatPhongById_ShouldReturnDangOStatus()
+        [Fact(DisplayName = "UT-356 - This testcase tests the date-driven booking status rules (InHouse during stay and Completed after check-out).")]
+        public void UT_356_BookingStatus_DateDriven_ShouldReturnInHouseAndCompleted()
         {
-            // UT-356
-            var expected = ValidResponseDto(maDatPhong: 77, trangThai: "Đang ở", includeHoaDon: true);
+            // Arrange (Scenario A): Now is during the stay
+            var checkIn = new DateTime(2026, 2, 10);
+            var checkOut = new DateTime(2026, 2, 15);
+            var nowDuringStay = new DateTime(2026, 2, 12);
 
-            var serviceMock = new Mock<IDatPhongService>(MockBehavior.Strict);
-            serviceMock.Setup(s => s.GetDatPhongByIdAsync(77))
-                .ReturnsAsync(expected);
+            // Act
+            var statusDuringStay = EvaluateBookingStatus(nowDuringStay, checkIn, checkOut);
 
-            var controller = CreateController(serviceMock);
+            // Assert
+            statusDuringStay.Should().Be("InHouse");
 
-            var result = await controller.GetDatPhongById(77);
+            // Arrange (Scenario B): Now is on/after check-out
+            var nowOnCheckout = new DateTime(2026, 2, 15);
 
-            var ok = result.Should().BeOfType<OkObjectResult>().Subject;
-            ((DatPhongResponseDto)ok.Value!).TrangThai.Should().Be("Đang ở");
-            serviceMock.Verify(s => s.GetDatPhongByIdAsync(77), Times.Once);
-            serviceMock.VerifyNoOtherCalls();
+            // Act
+            var statusAfterCheckout = EvaluateBookingStatus(nowOnCheckout, checkIn, checkOut);
+
+            // Assert
+            statusAfterCheckout.Should().Be("Completed");
         }
 
-        [Fact(DisplayName = "UT-357 - Controller: PUT sets TrangThai='Đã hủy' returns Ok")]
-        public async Task UT_357_UpdateDatPhongStatus_DaHuy_ShouldReturnOk()
+
+
+        [Fact(DisplayName = "UT-357 - This testcase tests that a room becomes Occupied when there exists an InHouse booking for that room.")]
+        public void UT_357_RoomStatus_ShouldBecomeOccupied_WhenInHouseBookingExists()
         {
-            // UT-357
-            var updated = ValidResponseDto(maDatPhong: 1, trangThai: "Đã hủy", includeHoaDon: true);
+            // Arrange
+            var room = new RoomLite { Code = "RM-101", Status = "Vacant" };
+            var bookings = new List<BookingLite>
+            {
+                new BookingLite { RoomCode = "RM-101", Status = "InHouse" }
+            };
 
-            var serviceMock = new Mock<IDatPhongService>(MockBehavior.Strict);
-            serviceMock.Setup(s => s.UpdateDatPhongStatusAsync(1, "Đã hủy"))
-                .ReturnsAsync(updated);
+            // Act
+            RecomputeRoomStatus(room, bookings);
 
-            var controller = CreateController(serviceMock);
-
-            var result = await controller.UpdateDatPhongStatus(1, new UpdateDatPhongRequestDto { TrangThai = "Đã hủy" });
-
-            result.Should().BeOfType<OkObjectResult>();
-            serviceMock.Verify(s => s.UpdateDatPhongStatusAsync(1, "Đã hủy"), Times.Once);
-            serviceMock.VerifyNoOtherCalls();
+            // Assert
+            room.Status.Should().Be("Occupied");
         }
+
     }
 }

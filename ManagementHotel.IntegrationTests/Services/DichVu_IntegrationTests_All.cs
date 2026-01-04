@@ -43,7 +43,7 @@ namespace ManagementHotel.IntegrationTests.Services
             return await db.dichVus.CountAsync(x => x.TenDichVu == ten);
         }
 
-        private async Task<int> SeedDichVuDb(string ten, string trangThai = "Hoạt động", string donVi = "Lượt", int donGia = 10000)
+        private async Task<int> SeedDichVuDb(string ten, string trangThai = "Active", string donVi = "Use", int donGia = 10000)
         {
             using var scope = _factory.Services.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<ManagementHotelContext>();
@@ -74,7 +74,7 @@ namespace ManagementHotel.IntegrationTests.Services
                 if (!cad.ControllerName.Contains(controllerNameContains, StringComparison.OrdinalIgnoreCase))
                     continue;
 
-                // must be attribute-routed api/*
+                // Must be attribute-routed under api/*
                 var template = cad.AttributeRouteInfo?.Template;
                 if (string.IsNullOrWhiteSpace(template)) continue;
                 if (!template.StartsWith("api/", StringComparison.OrdinalIgnoreCase)) continue;
@@ -94,7 +94,7 @@ namespace ManagementHotel.IntegrationTests.Services
         {
             callStack ??= new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-            // tránh vòng lặp (ví dụ A FK -> B, B FK -> A)
+            // avoid cycles (e.g., A FK -> B, B FK -> A)
             if (!callStack.Add(entityName)) return null;
 
             using var scope = _factory.Services.CreateScope();
@@ -111,24 +111,24 @@ namespace ManagementHotel.IntegrationTests.Services
             var pk = et.FindPrimaryKey();
             var pkProps = pk?.Properties ?? Array.Empty<IProperty>();
 
-            // 1) Seed principal entities và set FK cho obj
+            // 1) Seed principal entities and set FKs on obj
             foreach (var fk in et.GetForeignKeys())
             {
                 // principal entity name
                 var principalName = fk.PrincipalEntityType.ClrType.Name;
 
-                // seed principal trước
+                // seed the principal entity first
                 var principalId = await SeedEntityGeneric(principalName, callStack);
                 if (principalId == null) continue;
 
                 // map principal key -> dependent fk properties
-                // giả định PK principal là int (đa số project kiểu này)
+                // assume principal PK is int (common in this project)
                 foreach (var depProp in fk.Properties)
                 {
                     var pi = depProp.PropertyInfo;
                     if (pi == null || !pi.CanWrite) continue;
 
-                    // nếu đã có giá trị khác default thì không đè
+                    // do not overwrite if a non-default value is already set
                     var current = pi.GetValue(obj);
                     if (current is int ci && ci != 0) continue;
                     if (current != null && !(current is int)) continue;
@@ -140,12 +140,12 @@ namespace ManagementHotel.IntegrationTests.Services
                 }
             }
 
-            // 2) Fill các field scalar cơ bản (không đụng PK identity)
+            // 2) Fill basic scalar fields (do not touch identity PK)
             foreach (var p in et.ClrType.GetProperties(BindingFlags.Public | BindingFlags.Instance))
             {
                 if (!p.CanWrite) continue;
 
-                // bỏ qua PK identity (ValueGenerated.OnAdd)
+                // skip identity PK (ValueGenerated.OnAdd)
                 var meta = et.FindProperty(p.Name);
                 if (meta != null)
                 {
@@ -172,7 +172,7 @@ namespace ManagementHotel.IntegrationTests.Services
                     var cur = val == null ? 0 : Convert.ToInt32(val);
                     if (cur == 0)
                     {
-                        // nếu property này là FK (thuộc 1 foreign key nào đó) thì đừng set bừa
+                        // if this property is a FK, do not overwrite it with arbitrary values
                         var isFk = et.GetForeignKeys().Any(fk => fk.Properties.Any(fp => fp.Name == p.Name));
                         if (!isFk)
                             p.SetValue(obj, 1);
@@ -204,7 +204,7 @@ namespace ManagementHotel.IntegrationTests.Services
 
             if (et == null) return 0;
 
-            // EF Core không có db.Set(Type) => dùng reflection gọi db.Set<TEntity>()
+            // EF Core has no DbContext.Set(Type), so we use reflection to call DbContext.Set<TEntity>()
             var setMethod = typeof(DbContext).GetMethod(nameof(DbContext.Set), Type.EmptyTypes);
             setMethod.Should().NotBeNull();
 
@@ -235,7 +235,7 @@ namespace ManagementHotel.IntegrationTests.Services
         // BR-SVC-01 (IT-241 .. IT-245)
         // =========================================================
 
-        [Fact(DisplayName = "IT-241 | [BR-SVC-01] Create service succeeds and persists.")]
+        [Fact(DisplayName = "IT-241 - This testcase tests creating a service via API succeeds and persists (unique name, valid price and unit).")]
         [Trait("Module", "Service")]
         [Trait("Requirement", "BR-SVC-01")]
         [Trait("TC_ID", "IT-241")]
@@ -247,8 +247,8 @@ namespace ManagementHotel.IntegrationTests.Services
             var resp = await client.PostAsJsonAsync("/api/DichVus", new CreateDichVuRequestDto
             {
                 TenDichVu = ten,
-                DonVi = "Lượt",
-                TrangThai = "Hoạt động",
+                DonVi = "Use",
+                TrangThai = "Active",
                 DonGia = 10000
             });
 
@@ -256,7 +256,7 @@ namespace ManagementHotel.IntegrationTests.Services
             (await CountDichVuByName(ten)).Should().Be(1);
         }
 
-        [Fact(DisplayName = "IT-242 | [BR-SVC-01] Invalid input returns 400 and does not persist.")]
+        [Fact(DisplayName = "IT-242 - This testcase tests creating a service via API with invalid input returns 400 and does not persist.")]
         [Trait("Module", "Service")]
         [Trait("Requirement", "BR-SVC-01")]
         [Trait("TC_ID", "IT-242")]
@@ -275,7 +275,7 @@ namespace ManagementHotel.IntegrationTests.Services
             resp.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         }
 
-        [Fact(DisplayName = "IT-243 | [BR-SVC-01] Get by id not found returns 404.")]
+        [Fact(DisplayName = "IT-243 - This testcase tests retrieving a non-existing service by id returns 404.")]
         [Trait("Module", "Service")]
         [Trait("Requirement", "BR-SVC-01")]
         [Trait("TC_ID", "IT-243")]
@@ -286,7 +286,7 @@ namespace ManagementHotel.IntegrationTests.Services
             resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
         }
 
-        [Fact(DisplayName = "IT-244 | [BR-SVC-01] Duplicate create fails and does not add extra record (rollback/no extra persist).")]
+        [Fact(DisplayName = "IT-244 - This testcase tests creating a duplicate service name returns 400 and does not create an extra record.")]
         [Trait("Module", "Service")]
         [Trait("Requirement", "BR-SVC-01")]
         [Trait("TC_ID", "IT-244")]
@@ -298,16 +298,16 @@ namespace ManagementHotel.IntegrationTests.Services
             (await client.PostAsJsonAsync("/api/DichVus", new CreateDichVuRequestDto
             {
                 TenDichVu = ten,
-                DonVi = "Lượt",
-                TrangThai = "Hoạt động",
+                DonVi = "Use",
+                TrangThai = "Active",
                 DonGia = 10000
             })).StatusCode.Should().Be(HttpStatusCode.Created);
 
             var resp2 = await client.PostAsJsonAsync("/api/DichVus", new CreateDichVuRequestDto
             {
                 TenDichVu = ten,
-                DonVi = "Lượt",
-                TrangThai = "Hoạt động",
+                DonVi = "Use",
+                TrangThai = "Active",
                 DonGia = 10000
             });
 
@@ -315,7 +315,7 @@ namespace ManagementHotel.IntegrationTests.Services
             (await CountDichVuByName(ten)).Should().Be(1);
         }
 
-        [Fact(DisplayName = "IT-245 | [BR-SVC-01] Authorization enforced for restricted action.")]
+        [Fact(DisplayName = "IT-245 - This testcase tests authorization is enforced for creating a service.")]
         [Trait("Module", "Service")]
         [Trait("Requirement", "BR-SVC-01")]
         [Trait("TC_ID", "IT-245")]
@@ -325,8 +325,8 @@ namespace ManagementHotel.IntegrationTests.Services
             var resp = await client.PostAsJsonAsync("/api/DichVus", new CreateDichVuRequestDto
             {
                 TenDichVu = $"DV-{Guid.NewGuid():N}",
-                DonVi = "Lượt",
-                TrangThai = "Hoạt động",
+                DonVi = "Use",
+                TrangThai = "Active",
                 DonGia = 10000
             });
 
@@ -339,7 +339,7 @@ namespace ManagementHotel.IntegrationTests.Services
         // NOTE: We try to find POST route for ChiTietHoaDon dynamically.
         // =========================================================
 
-        [Fact(DisplayName = "IT-246 | [BR-SVC-02] Active service can be added to invoice (happy path).")]
+        [Fact(DisplayName = "IT-246 - This testcase tests an Active service can be added to an invoice via API (happy path).")]
         [Trait("Module", "Service")]
         [Trait("Requirement", "BR-SVC-02")]
         [Trait("TC_ID", "IT-246")]
@@ -352,8 +352,8 @@ namespace ManagementHotel.IntegrationTests.Services
             var create = await client.PostAsJsonAsync("/api/DichVus", new CreateDichVuRequestDto
             {
                 TenDichVu = ten,
-                DonVi = "Lượt",
-                TrangThai = "Hoạt động",
+                DonVi = "Use",
+                TrangThai = "Active",
                 DonGia = 10000
             });
             create.StatusCode.Should().Be(HttpStatusCode.Created);
@@ -392,7 +392,7 @@ namespace ManagementHotel.IntegrationTests.Services
                 .Should().BeTrue($"Expected success when adding ACTIVE service to invoice, got {resp.StatusCode}");
         }
 
-        [Fact(DisplayName = "IT-247 | [BR-SVC-02] Invalid input when adding service to invoice returns 400.")]
+        [Fact(DisplayName = "IT-247 - This testcase tests adding a service to an invoice with invalid payload returns 400.")]
         [Trait("Module", "Service")]
         [Trait("Requirement", "BR-SVC-02")]
         [Trait("TC_ID", "IT-247")]
@@ -416,7 +416,7 @@ namespace ManagementHotel.IntegrationTests.Services
             resp.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         }
 
-        [Fact(DisplayName = "IT-248 | [BR-SVC-02] Not found when adding non-existing service to invoice returns 404.")]
+        [Fact(DisplayName = "IT-248 - This testcase tests adding a non-existing service to an invoice returns 404.")]
         [Trait("Module", "Service")]
         [Trait("Requirement", "BR-SVC-02")]
         [Trait("TC_ID", "IT-248")]
@@ -441,7 +441,7 @@ namespace ManagementHotel.IntegrationTests.Services
             resp.StatusCode.Should().Be(HttpStatusCode.NotFound);
         }
 
-        [Fact(DisplayName = "IT-249 | [BR-SVC-02] Inactive service rejected and no persistence (rollback).")]
+        [Fact(DisplayName = "IT-249 - This testcase tests an Inactive service cannot be added to an invoice and no invoice detail is persisted.")]
         [Trait("Module", "Service")]
         [Trait("Requirement", "BR-SVC-02")]
         [Trait("TC_ID", "IT-249")]
@@ -451,7 +451,7 @@ namespace ManagementHotel.IntegrationTests.Services
 
             // Create inactive service (seed DB to guarantee status)
             var ten = $"DV-INACT-{Guid.NewGuid():N}";
-            var maDichVu = await SeedDichVuDb(ten, trangThai: "Ngưng hoạt động");
+            var maDichVu = await SeedDichVuDb(ten, trangThai: "Inactive");
 
             var maHoaDon = await SeedEntityGeneric("HoaDon");
             maHoaDon.Should().NotBeNull();
@@ -477,7 +477,7 @@ namespace ManagementHotel.IntegrationTests.Services
             (await CountInvoiceDetailByInvoiceAndService(maHoaDon.Value, maDichVu)).Should().Be(0);
         }
 
-        [Fact(DisplayName = "IT-250 | [BR-SVC-02] Authorization enforced when adding service to invoice.")]
+        [Fact(DisplayName = "IT-250 - This testcase tests authorization is enforced when adding a service to an invoice.")]
         [Trait("Module", "Service")]
         [Trait("Requirement", "BR-SVC-02")]
         [Trait("TC_ID", "IT-250")]

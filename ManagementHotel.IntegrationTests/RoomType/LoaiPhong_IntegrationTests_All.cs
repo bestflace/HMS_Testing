@@ -252,10 +252,11 @@ public class LoaiPhong_IntegrationTests_All : IClassFixture<ApiFactory>
     public async Task IT_225_BR_RT_02_Authorization_Enforced()
     {
         var client = UnauthedClient();
-        var resp = await client.PostAsJsonAsync("/api/LoaiPhongs", CreateDto());
+        var resp = await client.GetAsync("/api/LoaiPhongs");
 
         (resp.StatusCode == HttpStatusCode.Unauthorized || resp.StatusCode == HttpStatusCode.Forbidden)
             .Should().BeTrue();
+
     }
 
     // =========================================================
